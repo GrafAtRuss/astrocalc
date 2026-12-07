@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+	<name>Astro Calculator Package</name>
+	<packagename>astrocalc</packagename>
+	<author>Ermakov Alexey</author>
+	<creationDate>December 2026</creationDate>
+	<copyright>(C) 2026 Ermakov Alexey</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<authorUrl>https://github.com/GrafAtRuss/astrocalc</authorUrl>
+	<packager>Ermakov</packager>
+	<version>1.1.0</version>
+	<description><![CDATA[
+		<p><strong>Астрокалькулятор 1.1.0</strong> для Joomla 4.3+, 5 и 6.</p>
+		<p>Натальная карта (приблизительно, около 1°), текстовое описание характера по квадрату Пифагора без рисунка матрицы и личный гороскоп на вчера, сегодня, завтра, послезавтра, неделю, месяц и год. REST API. Настройки обновления, рекламы и продаж RuStore для будущего приложения. Языки: русский, украинский, белорусский, английский.</p>
+		<p><strong>Астрокалькулятор 1.1.0</strong> для Joomla 4.3+, 5 і 6. Натальна карта, опис характеру текстом і особистий гороскоп. API, оновлення, реклама та продажі RuStore.</p>
+		<p><strong>Астракалькулятар 1.1.0</strong> для Joomla 4.3+, 5 і 6. Натальная карта, апісанне характару тэкстам і асабісты гараскоп. API, абнаўленні, рэклама і продажы RuStore.</p>
+		<p><strong>Astro Calculator 1.1.0</strong> for Joomla 4.3+, 5 and 6. Approximate natal chart, Pythagorean character text and a personal horoscope. API, update, advertising and RuStore sales settings.</p>
+	]]></description>
+	<scriptfile>script.php</scriptfile>
+	<files folder="packages">
+		<file type="component" id="com_astrocalc">com_astrocalc.zip</file>
+		<file type="plugin" id="astrocalc" group="webservices">plg_webservices_astrocalc.zip</file>
+	</files>
+	<updateservers>
+		<server type="extension" priority="1" name="Astro Calculator">https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml</server>
+	</updateservers>
+</extension>

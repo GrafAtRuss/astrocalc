@@ -1,0 +1,5 @@
+dist/
+_pkg_stage/
+__pycache__/
+*.zip
+.DS_Store

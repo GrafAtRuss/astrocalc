@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+	<name>com_astrocalc</name>
+	<author>Ermakov Alexey</author>
+	<creationDate>December 2026</creationDate>
+	<copyright>(C) 2026 Ermakov Alexey</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<authorUrl>https://github.com/GrafAtRuss/astrocalc</authorUrl>
+	<version>1.1.0</version>
+	<description>COM_ASTROCALC_XML_DESCRIPTION</description>
+	<namespace path="src">Ermakov\Component\Astrocalc</namespace>
+	<updateservers>
+		<server type="extension" priority="1" name="Astro Calculator">https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml</server>
+	</updateservers>
+	<administration>
+		<menu>COM_ASTROCALC</menu>
+		<submenu>
+			<menu link="option=com_astrocalc">COM_ASTROCALC_DASHBOARD</menu>
+			<menu link="option=com_astrocalc&amp;view=settings">COM_ASTROCALC_SETTINGS</menu>
+			<menu link="option=com_astrocalc&amp;view=apitest">COM_ASTROCALC_APITEST</menu>
+		</submenu>
+		<files folder="admin">
+			<filename>access.xml</filename>
+			<filename>config.xml</filename>
+			<folder>services</folder>
+			<folder>src</folder>
+			<folder>tmpl</folder>
+		</files>
+		<languages folder="admin/language">
+			<language tag="en-GB">en-GB/com_astrocalc.ini</language>
+			<language tag="en-GB">en-GB/com_astrocalc.sys.ini</language>
+			<language tag="ru-RU">ru-RU/com_astrocalc.ini</language>
+			<language tag="ru-RU">ru-RU/com_astrocalc.sys.ini</language>
+			<language tag="uk-UA">uk-UA/com_astrocalc.ini</language>
+			<language tag="uk-UA">uk-UA/com_astrocalc.sys.ini</language>
+			<language tag="be-BY">be-BY/com_astrocalc.ini</language>
+			<language tag="be-BY">be-BY/com_astrocalc.sys.ini</language>
+		</languages>
+	</administration>
+	<api>
+		<files folder="api">
+			<folder>src</folder>
+		</files>
+	</api>
+</extension>

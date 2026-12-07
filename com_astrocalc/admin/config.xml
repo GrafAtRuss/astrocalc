@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+	<fieldset name="basic" label="COM_ASTROCALC_FIELDSET_BASIC">
+		<field name="default_lang" type="list" label="COM_ASTROCALC_DEFAULT_LANG" default="ru">
+			<option value="ru">COM_ASTROCALC_LANG_RU</option>
+			<option value="uk">COM_ASTROCALC_LANG_UK</option>
+			<option value="be">COM_ASTROCALC_LANG_BE</option>
+			<option value="en">COM_ASTROCALC_LANG_EN</option>
+		</field>
+		<field name="use_approximation" type="radio" label="COM_ASTROCALC_USE_APPROX" default="1" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+	</fieldset>
+	<fieldset name="update" label="COM_ASTROCALC_UPDATE">
+		<field name="update_url" type="url" label="COM_ASTROCALC_UPDATE_URL" default="https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml" />
+	</fieldset>
+	<fieldset name="ads" label="COM_ASTROCALC_ADS">
+		<field name="ads_enabled" type="radio" label="COM_ASTROCALC_ADS_ENABLED" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_network" type="list" label="COM_ASTROCALC_ADS_NETWORK" default="none">
+			<option value="none">COM_ASTROCALC_NET_NONE</option>
+			<option value="yandex">COM_ASTROCALC_NET_YANDEX</option>
+			<option value="vk">COM_ASTROCALC_NET_VK</option>
+			<option value="mytarget">COM_ASTROCALC_NET_MYTARGET</option>
+			<option value="admob">COM_ASTROCALC_NET_ADMOB</option>
+			<option value="rustore">COM_ASTROCALC_NET_RUSTORE</option>
+		</field>
+		<field name="ads_block_id" type="text" label="COM_ASTROCALC_ADS_BLOCK" />
+		<field name="ads_note" type="textarea" label="COM_ASTROCALC_ADS_NOTE" rows="3" />
+	</fieldset>
+	<fieldset name="rustore" label="COM_ASTROCALC_RUSTORE">
+		<field name="rustore_enabled" type="radio" label="COM_ASTROCALC_RS_ENABLED" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="rustore_app_id" type="text" label="COM_ASTROCALC_RS_APP_ID" />
+		<field name="rustore_package" type="text" label="COM_ASTROCALC_RS_PACKAGE" default="ru.grafatruss.astrocalc" />
+		<field name="rustore_company_id" type="text" label="COM_ASTROCALC_RS_COMPANY" />
+		<field name="rustore_public_key" type="textarea" label="COM_ASTROCALC_RS_KEY" rows="5" filter="raw" />
+		<field name="rustore_products" type="textarea" label="COM_ASTROCALC_RS_PRODUCTS" rows="5" hint="premium_month|Premium month|199" />
+		<field name="rustore_deeplink" type="text" label="COM_ASTROCALC_RS_DEEPLINK" default="astrocalc://pay" />
+	</fieldset>
+</config>
