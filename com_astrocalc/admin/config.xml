@@ -13,7 +13,7 @@
 		</field>
 	</fieldset>
 	<fieldset name="update" label="COM_ASTROCALC_UPDATE">
-		<field name="update_url" type="url" label="COM_ASTROCALC_UPDATE_URL" default="https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml" />
+		<field name="update_url" type="url" label="COM_ASTROCALC_UPDATE_URL" default="https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml" />
 	</fieldset>
 	<fieldset name="ads" label="COM_ASTROCALC_ADS">
 		<field name="ads_enabled" type="radio" label="COM_ASTROCALC_ADS_ENABLED" default="0" class="btn-group btn-group-yesno">
@@ -37,7 +37,7 @@
 			<option value="0">JNO</option>
 		</field>
 		<field name="rustore_app_id" type="text" label="COM_ASTROCALC_RS_APP_ID" />
-		<field name="rustore_package" type="text" label="COM_ASTROCALC_RS_PACKAGE" default="ru.grafatruss.astrocalc" />
+		<field name="rustore_package" type="text" label="COM_ASTROCALC_RS_PACKAGE" default="ru.ermakov.astrocalc" />
 		<field name="rustore_company_id" type="text" label="COM_ASTROCALC_RS_COMPANY" />
 		<field name="rustore_public_key" type="textarea" label="COM_ASTROCALC_RS_KEY" rows="5" filter="raw" />
 		<field name="rustore_products" type="textarea" label="COM_ASTROCALC_RS_PRODUCTS" rows="5" hint="premium_month|Premium month|199" />

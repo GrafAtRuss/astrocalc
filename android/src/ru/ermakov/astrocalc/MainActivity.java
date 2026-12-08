@@ -48,6 +48,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.evaluateJavascript("window.onRustoreResume&&window.onRustoreResume()", null);
+        }
+    }
+
+    @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (web != null && web.canGoBack()) {
@@ -70,7 +78,7 @@ public class MainActivity extends Activity {
                 connection.setRequestMethod(verb);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.4.0");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.5.0");
                 if (token != null && !token.isEmpty()) {
                     connection.setRequestProperty("X-Joomla-Token", token);
                 }
@@ -93,6 +101,16 @@ public class MainActivity extends Activity {
                     connection.disconnect();
                 }
             }
+        }
+
+        @JavascriptInterface
+        public String rustore() {
+            return RuStoreAccount.read(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void openRustore() {
+            runOnUiThread(() -> RuStoreAccount.open(MainActivity.this));
         }
 
         @JavascriptInterface

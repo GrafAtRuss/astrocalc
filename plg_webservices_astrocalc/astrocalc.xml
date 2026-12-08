@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Ermakov Alexey</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://github.com/GrafAtRuss/astrocalc</authorUrl>
-	<version>1.4.0</version>
+	<version>1.5.0</version>
 	<description>PLG_WEBSERVICES_ASTROCALC_XML_DESCRIPTION</description>
 	<namespace path="src">Joomla\Plugin\WebServices\Astrocalc</namespace>
 	<files>
@@ -23,4 +23,9 @@
 		<language tag="be-BY">language/be-BY/plg_webservices_astrocalc.ini</language>
 		<language tag="be-BY">language/be-BY/plg_webservices_astrocalc.sys.ini</language>
 	</languages>
+	<updateservers>
+		<server type="extension" priority="1" name="Astro Calculator">https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml</server>
+		<server type="extension" priority="2" name="Astro Calculator GitHub">https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml</server>
+		<server type="extension" priority="3" name="Astro Calculator Site">https://xn----8sbgknpmsdm.xn--p1ai/updates/astrocalc.xml</server>
+	</updateservers>
 </extension>

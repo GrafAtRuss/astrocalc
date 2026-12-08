@@ -18,12 +18,6 @@ class Astrocalc extends CMSPlugin
         }
 
         $formats = ['application/vnd.api+json', 'application/json'];
-        $private = [
-            'component' => 'com_astrocalc',
-            'format' => $formats,
-            'public' => false,
-        ];
-
         $public = [
             'component' => 'com_astrocalc',
             'format' => $formats,
@@ -39,13 +33,13 @@ class Astrocalc extends CMSPlugin
             'v1/astrocalc/access',
         ];
         $routes = [
-            new Route(['GET', 'POST'], 'v1/astrocalc/natal', 'astro.natal', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/psychomatrix', 'astro.psychomatrix', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/horoscope', 'astro.horoscope', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/biorhythm', 'astro.biorhythm', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/tarot/day', 'astro.tarotday', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/tarot/week', 'astro.tarotweek', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/access', 'astro.access', [], $private),
+            new Route(['GET', 'POST'], 'v1/astrocalc/natal', 'astro.natal', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/psychomatrix', 'astro.psychomatrix', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/horoscope', 'astro.horoscope', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/biorhythm', 'astro.biorhythm', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/tarot/day', 'astro.tarotday', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/tarot/week', 'astro.tarotweek', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/access', 'astro.access', [], $public),
         ];
 
         foreach ($paths as $path) {

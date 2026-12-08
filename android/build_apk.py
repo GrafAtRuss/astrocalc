@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 SDK = Path(os.environ.get("ANDROID_HOME", "/tmp/android-sdk"))
 BT = SDK / "build-tools" / "34.0.0"
 JAR = SDK / "platforms" / "android-34" / "android.jar"
-OUT = ROOT.parent / "dist" / "astrocalc-1.4.0.apk"
+OUT = ROOT.parent / "dist" / "astrocalc-1.5.0.apk"
 KEY = ROOT / "astrocalc.keystore"
 
 
@@ -23,10 +23,11 @@ def run(cmd):
 def icon():
     path = ROOT / "res" / "mipmap-hdpi" / "ic_launcher.png"
     path.parent.mkdir(parents=True, exist_ok=True)
-    image = Image.new("RGBA", (192, 192), (16, 20, 16, 255))
+    image = Image.new("RGBA", (192, 192), (7, 6, 13, 255))
     draw = ImageDraw.Draw(image)
-    draw.ellipse((16, 16, 176, 176), fill=(224, 177, 90, 255))
-    draw.polygon([(96, 36), (112, 84), (164, 90), (124, 122), (138, 172), (96, 144), (54, 172), (68, 122), (28, 90), (80, 84)], fill=(16, 20, 16, 255))
+    draw.ellipse((18, 18, 174, 174), fill=(212, 180, 131, 255))
+    draw.ellipse((58, 28, 176, 164), fill=(7, 6, 13, 255))
+    draw.ellipse((128, 36, 148, 56), fill=(239, 230, 212, 255))
     image.save(path)
 
 

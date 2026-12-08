@@ -48,6 +48,11 @@ $yesNo = static function (string $name, string $value): string {
 					<input class="form-control" type="url" name="jform[update_url]" id="update_url" value="<?php echo $this->escape($p['update_url']); ?>">
 				</div>
 				<p class="text-muted"><?php echo Text::_('COM_ASTROCALC_UPDATE_HELP'); ?></p>
+				<ul class="small">
+					<li><code>https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml</code></li>
+					<li><code>https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml</code></li>
+					<li><code>https://xn----8sbgknpmsdm.xn--p1ai/updates/astrocalc.xml</code></li>
+				</ul>
 				<p><a class="btn btn-outline-primary" href="<?php echo $check; ?>"><?php echo Text::_('COM_ASTROCALC_CHECK_UPDATE'); ?></a></p>
 			</fieldset>
 

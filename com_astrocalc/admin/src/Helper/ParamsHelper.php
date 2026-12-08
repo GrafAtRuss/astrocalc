@@ -10,7 +10,7 @@ use Joomla\Database\DatabaseInterface;
 
 class ParamsHelper
 {
-    public const VERSION = '1.3.0';
+    public const VERSION = '1.5.0';
 
     public const KEYS = [
         'default_lang',
@@ -53,14 +53,14 @@ class ParamsHelper
         return [
             'default_lang' => 'ru',
             'use_approximation' => '1',
-            'update_url' => 'https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml',
+            'update_url' => 'https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml',
             'ads_enabled' => '0',
             'ads_network' => 'none',
             'ads_block_id' => '',
             'ads_note' => '',
             'rustore_enabled' => '0',
             'rustore_app_id' => '',
-            'rustore_package' => 'ru.grafatruss.astrocalc',
+            'rustore_package' => 'ru.ermakov.astrocalc',
             'rustore_company_id' => '',
             'rustore_public_key' => '',
             'rustore_products' => "premium_month|Premium month|199\npremium_year|Premium year|1490",
