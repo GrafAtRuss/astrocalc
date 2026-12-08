@@ -49,6 +49,8 @@ class HtmlView extends BaseHtmlView
             'longitude' => $input->getString('longitude', '37.6173'),
             'period' => $input->getCmd('period', 'today'),
             'lang' => $input->getCmd('lang', ParamsHelper::get('default_lang', 'ru')),
+            'user_key' => $input->getString('user_key', 'demo'),
+            'on_date' => $input->getString('on_date', ''),
         ];
         $this->result = null;
 
@@ -75,11 +77,27 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($endpoint === 'horoscope') {
-            return HoroscopeHelper::get((string) ($data['birth_date'] ?? ''), (string) $data['period'], (string) $data['lang']);
+            return HoroscopeHelper::get($data);
         }
 
-        if ($endpoint === 'appconfig') {
-            return ParamsHelper::publicConfig((string) $data['lang']);
+        if ($endpoint === 'biorhythm') {
+            return BiorhythmHelper::calculate(
+                (string) ($data['birth_date'] ?? ''),
+                (string) ($data['on_date'] ?? ''),
+                (string) $data['timezone'],
+                (string) $data['lang']
+            );
+        }
+
+        $user = Factory::getApplication()->getIdentity();
+        $key = TarotHelper::userKey((string) ($data['user_key'] ?? ''));
+
+        if ($endpoint === 'tarot_day') {
+            return TarotHelper::daily((int) $user->id, $key, (string) $data['timezone'], (string) $data['lang']);
+        }
+
+        if ($endpoint === 'tarot_week') {
+            return TarotHelper::weekly((int) $user->id, $key, (string) $data['timezone'], (string) $data['lang']);
         }
 
         return NatalHelper::calculate(

@@ -12,7 +12,9 @@ $endpoints = [
     'natal' => 'COM_ASTROCALC_EP_NATAL',
     'psychomatrix' => 'COM_ASTROCALC_EP_MATRIX',
     'horoscope' => 'COM_ASTROCALC_EP_HORO',
-    'appconfig' => 'COM_ASTROCALC_EP_CONFIG',
+    'biorhythm' => 'COM_ASTROCALC_EP_BIO',
+    'tarot_day' => 'COM_ASTROCALC_EP_TAROT_DAY',
+    'tarot_week' => 'COM_ASTROCALC_EP_TAROT_WEEK',
 ];
 ?>
 <p><?php echo Text::_('COM_ASTROCALC_API_HELP'); ?></p>
@@ -62,6 +64,14 @@ $endpoints = [
 				<?php endforeach; ?>
 			</select>
 		</div>
+		<div class="col-md-3 mb-3">
+			<label class="form-label" for="user_key"><?php echo Text::_('COM_ASTROCALC_USER_KEY'); ?></label>
+			<input class="form-control" type="text" name="user_key" id="user_key" value="<?php echo $this->escape($f['user_key']); ?>">
+		</div>
+		<div class="col-md-3 mb-3">
+			<label class="form-label" for="on_date"><?php echo Text::_('COM_ASTROCALC_ON_DATE'); ?></label>
+			<input class="form-control" type="date" name="on_date" id="on_date" value="<?php echo $this->escape($f['on_date']); ?>">
+		</div>
 		<div class="col-md-2 mb-3 d-flex align-items-end">
 			<button class="btn btn-primary" type="submit"><?php echo Text::_('COM_ASTROCALC_RUN'); ?></button>
 		</div>
@@ -73,6 +83,32 @@ $endpoints = [
 	<h3><?php echo Text::_('COM_ASTROCALC_RESULT'); ?></h3>
 	<?php if (!empty($this->result['error'])) : ?>
 		<div class="alert alert-warning"><?php echo $this->escape($this->result['error']); ?></div>
+	<?php endif; ?>
+	<?php if (!empty($this->result['reading'])) : ?>
+		<div class="card mb-3"><div class="card-body"><?php echo nl2br($this->escape($this->result['reading']), false); ?></div></div>
+	<?php endif; ?>
+	<?php if (!empty($this->result['summary'])) : ?>
+		<div class="card mb-3"><div class="card-body">
+			<p><?php echo $this->escape($this->result['summary']); ?></p>
+			<?php foreach ($this->result['cycles'] ?? [] as $cycle) : ?>
+				<p><strong><?php echo $this->escape($cycle['title']); ?>: <?php echo (int) $cycle['percent']; ?></strong><br><?php echo $this->escape($cycle['description']); ?></p>
+			<?php endforeach; ?>
+		</div></div>
+	<?php endif; ?>
+	<?php if (!empty($this->result['card'])) : ?>
+		<div class="card mb-3"><div class="card-body">
+			<h3><?php echo $this->escape($this->result['card']['name']); ?> — <?php echo $this->escape($this->result['card']['orientation']); ?></h3>
+			<p class="mb-0"><?php echo nl2br($this->escape($this->result['card']['description']), false); ?></p>
+		</div></div>
+	<?php endif; ?>
+	<?php if (!empty($this->result['spread'])) : ?>
+		<?php foreach ($this->result['spread'] as $card) : ?>
+			<div class="card mb-3"><div class="card-body">
+				<h3><?php echo $this->escape($card['position_name']); ?>: <?php echo $this->escape($card['name']); ?></h3>
+				<p class="text-muted"><?php echo $this->escape($card['orientation']); ?></p>
+				<p class="mb-0"><?php echo nl2br($this->escape($card['description']), false); ?></p>
+			</div></div>
+		<?php endforeach; ?>
 	<?php endif; ?>
 	<?php if (!empty($this->result['character'])) : ?>
 		<div class="card mb-3"><div class="card-body"><?php echo nl2br($this->escape($this->result['character']), false); ?></div></div>

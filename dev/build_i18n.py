@@ -41,6 +41,7 @@ def ini_text(pack, sys_only=False):
         "COM_ASTROCALC_DASHBOARD",
         "COM_ASTROCALC_SETTINGS",
         "COM_ASTROCALC_APITEST",
+        "COM_ASTROCALC_GUIDE",
     }
     lines = []
     for key, value in pack.items():

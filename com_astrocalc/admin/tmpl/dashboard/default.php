@@ -24,6 +24,9 @@ $params = $this->params;
 					<a class="btn btn-outline-primary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=apitest'); ?>">
 						<?php echo Text::_('COM_ASTROCALC_OPEN_TEST'); ?>
 					</a>
+					<a class="btn btn-outline-secondary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=guide'); ?>">
+						<?php echo Text::_('COM_ASTROCALC_OPEN_GUIDE'); ?>
+					</a>
 				</p>
 			</div>
 		</div>
@@ -52,8 +55,16 @@ $params = $this->params;
 							<td><code>POST/GET /api/index.php/v1/astrocalc/horoscope</code></td>
 						</tr>
 						<tr>
-							<td><?php echo Text::_('COM_ASTROCALC_EP_CONFIG'); ?></td>
-							<td><code>POST/GET /api/index.php/v1/astrocalc/appconfig</code></td>
+							<td><?php echo Text::_('COM_ASTROCALC_EP_BIO'); ?></td>
+							<td><code>POST/GET /api/index.php/v1/astrocalc/biorhythm</code></td>
+						</tr>
+						<tr>
+							<td><?php echo Text::_('COM_ASTROCALC_EP_TAROT_DAY'); ?></td>
+							<td><code>POST/GET /api/index.php/v1/astrocalc/tarot/day</code></td>
+						</tr>
+						<tr>
+							<td><?php echo Text::_('COM_ASTROCALC_EP_TAROT_WEEK'); ?></td>
+							<td><code>POST/GET /api/index.php/v1/astrocalc/tarot/week</code></td>
 						</tr>
 					</tbody>
 				</table>

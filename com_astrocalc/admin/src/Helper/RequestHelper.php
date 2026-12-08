@@ -14,7 +14,7 @@ class RequestHelper
         $json = json_decode($raw, true);
         $data = is_array($json) ? $json : [];
 
-        foreach (['birth_date', 'birth_time', 'timezone', 'period', 'lang'] as $key) {
+        foreach (['birth_date', 'birth_time', 'timezone', 'period', 'lang', 'user_key', 'on_date'] as $key) {
             $value = $input->getString($key, '');
 
             if ($value !== '') {

@@ -23,14 +23,14 @@ class Astrocalc extends CMSPlugin
             'format' => $formats,
             'public' => false,
         ];
-        $public = $private;
-        $public['public'] = true;
 
         $router->addRoutes([
             new Route(['GET', 'POST'], 'v1/astrocalc/natal', 'astro.natal', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/psychomatrix', 'astro.psychomatrix', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/horoscope', 'astro.horoscope', [], $private),
-            new Route(['GET', 'POST'], 'v1/astrocalc/appconfig', 'astro.appconfig', [], $public),
+            new Route(['GET', 'POST'], 'v1/astrocalc/biorhythm', 'astro.biorhythm', [], $private),
+            new Route(['GET', 'POST'], 'v1/astrocalc/tarot/day', 'astro.tarotday', [], $private),
+            new Route(['GET', 'POST'], 'v1/astrocalc/tarot/week', 'astro.tarotweek', [], $private),
         ]);
     }
 }

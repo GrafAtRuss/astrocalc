@@ -58,6 +58,13 @@ return new class () implements InstallerScriptInterface {
             ->where($db->quoteName('folder') . ' = ' . $db->quote('webservices'));
         $db->setQuery($query)->execute();
 
+        $store = JPATH_ADMINISTRATOR . '/components/com_astrocalc/src/Helper/Store.php';
+
+        if (is_file($store)) {
+            require_once $store;
+            \Ermakov\Component\Astrocalc\Administrator\Helper\Store::ensure();
+        }
+
         return true;
     }
 };

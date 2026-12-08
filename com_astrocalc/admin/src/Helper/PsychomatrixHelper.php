@@ -43,30 +43,50 @@ class PsychomatrixHelper
             }
         }
 
-        $detailed = [];
+        $lines = [
+            'purpose' => [1, 4, 7],
+            'family' => [2, 5, 8],
+            'stability' => [3, 6, 9],
+            'esteem' => [1, 2, 3],
+            'prosperity' => [4, 5, 6],
+            'talent' => [7, 8, 9],
+            'spirit' => [1, 5, 9],
+            'temper' => [3, 5, 7],
+        ];
+        $traits = [];
         $paragraphs = [];
 
-        foreach ($counts as $number => $count) {
-            $cell = Texts::cell($number, $count, $lang);
-            $detailed[(string) $number] = [
-                'count' => $count,
-                'title' => $cell['title'],
-                'description' => $cell['description'],
+        foreach ($lines as $key => $cells) {
+            $sum = $counts[$cells[0]] + $counts[$cells[1]] + $counts[$cells[2]];
+            $level = 0;
+
+            if ($sum >= 7) {
+                $level = 5;
+            } elseif ($sum >= 5) {
+                $level = 4;
+            } elseif ($sum >= 3) {
+                $level = 3;
+            } elseif ($sum === 2) {
+                $level = 2;
+            } elseif ($sum === 1) {
+                $level = 1;
+            }
+
+            $title = Library::traitTitle($key, $lang);
+            $text = Library::traitText($key, $level, $lang);
+            $traits[] = [
+                'key' => $key,
+                'title' => $title,
+                'description' => $text,
             ];
-            $paragraphs[] = $cell['title'] . '. ' . $cell['description'];
+            $paragraphs[] = $title . '. ' . $text;
         }
 
         return [
             'birth_date' => $birthDate,
             'language' => $lang,
-            'working_numbers' => [
-                'first' => $first,
-                'second' => $second,
-                'third' => $third,
-                'fourth' => $fourth,
-            ],
             'character' => implode("\n\n", $paragraphs),
-            'qualities' => $detailed,
+            'traits' => $traits,
         ];
     }
 }

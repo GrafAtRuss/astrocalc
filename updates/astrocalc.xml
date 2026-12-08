@@ -2,15 +2,15 @@
 <updates>
 	<update>
 		<name>Astro Calculator Package</name>
-		<description>Natal chart, Pythagorean character text and personal horoscope for Joomla 4.3, 5 and 6.</description>
+		<description>Natal reading, character by qualities, stored transit horoscope, biorhythms and tarot for Joomla 4.3, 5 and 6.</description>
 		<element>pkg_astrocalc</element>
 		<type>package</type>
-		<version>1.1.0</version>
+		<version>1.2.0</version>
 		<infourl title="Astro Calculator">https://github.com/GrafAtRuss/astrocalc</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.1.0/pkg_astrocalc-1.1.0-j4-j6.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.2.0/pkg_astrocalc-1.2.0-j4-j6.zip</downloadurl>
 		</downloads>
-		<sha256>6d27b3a374831b993946edaecfa8a3de46d5e0d2c721bbc3d2d193d8e3f9b401</sha256>
+		<sha256>9e4e4d873ec373933baf1344f5f0fbd055a923cbf5a4b71069d657513c829ec6</sha256>
 		<tags>
 			<tag>stable</tag>
 		</tags>
