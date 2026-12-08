@@ -8,13 +8,13 @@
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://github.com/GrafAtRuss/astrocalc</authorUrl>
 	<packager>Ermakov</packager>
-	<version>1.2.0</version>
+	<version>1.2.1</version>
 	<description><![CDATA[
-		<p><strong>Астрокалькулятор 1.2.0</strong> для Joomla 4.3+, 5 и 6.</p>
+		<p><strong>Астрокалькулятор 1.2.1</strong> для Joomla 4.3+, 5 и 6.</p>
 		<p>Натальная карта с чтением (приблизительно, около 1°), характер по качествам от целеустремлённости до духовности, личный гороскоп по транзитам с хранением в базе, биоритмы, карта таро на день и расклад на неделю. REST API. Настройки обновления, рекламы и RuStore остаются в админке, отдельного API конфигурации нет. Языки: русский, украинский, белорусский, английский.</p>
-		<p><strong>Астрокалькулятор 1.2.0</strong> для Joomla 4.3+, 5 і 6. Натальна карта, опис характеру текстом і особистий гороскоп. API, оновлення, реклама та продажі RuStore.</p>
-		<p><strong>Астракалькулятар 1.2.0</strong> для Joomla 4.3+, 5 і 6. Натальная карта, апісанне характару тэкстам і асабісты гараскоп. API, абнаўленні, рэклама і продажы RuStore.</p>
-		<p><strong>Astro Calculator 1.2.0</strong> for Joomla 4.3+, 5 and 6. Approximate natal chart, Pythagorean character text and a personal horoscope. API, update, advertising and RuStore sales settings.</p>
+		<p><strong>Астрокалькулятор 1.2.1</strong> для Joomla 4.3+, 5 і 6. Натальна карта, опис характеру текстом і особистий гороскоп. API, оновлення, реклама та продажі RuStore.</p>
+		<p><strong>Астракалькулятар 1.2.1</strong> для Joomla 4.3+, 5 і 6. Натальная карта, апісанне характару тэкстам і асабісты гараскоп. API, абнаўленні, рэклама і продажы RuStore.</p>
+		<p><strong>Astro Calculator 1.2.1</strong> for Joomla 4.3+, 5 and 6. Approximate natal chart, Pythagorean character text and a personal horoscope. API, update, advertising and RuStore sales settings.</p>
 	]]></description>
 	<scriptfile>script.php</scriptfile>
 	<files folder="packages">

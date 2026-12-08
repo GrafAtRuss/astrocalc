@@ -1,6 +1,6 @@
-# Астрокалькулятор 1.2.0
+# Астрокалькулятор 1.2.1
 
-Административный компонент Joomla **4.3+ / 5 / 6** и плагин Web Services. Один установочный пакет: `pkg_astrocalc-1.2.0-j4-j6.zip`.
+Административный компонент Joomla **4.3+ / 5 / 6** и плагин Web Services. Один установочный пакет: `pkg_astrocalc-1.2.1-j4-j6.zip`.
 
 Языки интерфейса и ответов API: русский, украинский, белорусский, английский.
 
@@ -65,10 +65,10 @@ python3 dev/write_guide.py
 python3 build_package.py
 ```
 
-Архив: `dist/pkg_astrocalc-1.2.0-j4-j6.zip`.
+Архив: `dist/pkg_astrocalc-1.2.1-j4-j6.zip`.
 
 ## English
 
-Administrator component and Web Services plugin for Joomla 4.3+, 5 and 6. Install `pkg_astrocalc-1.2.0-j4-j6.zip`. Approximate natal chart with a written reading (~1°, not Swiss Ephemeris), character by eight qualities, a transit horoscope stored per day, week, month and year, biorhythms, a daily tarot card and a weekly spread. Languages: `lang=ru|uk|be|en`.
+Administrator component and Web Services plugin for Joomla 4.3+, 5 and 6. Install `pkg_astrocalc-1.2.1-j4-j6.zip`. Approximate natal chart with a written reading (~1°, not Swiss Ephemeris), character by eight qualities, a transit horoscope stored per day, week, month and year, biorhythms, a daily tarot card and a weekly spread. Languages: `lang=ru|uk|be|en`.
 
 There is no configuration API. Ad and RuStore fields are an admin memo for a future app. The RuStore public key never leaves the administrator. External routes need `X-Joomla-Token`.

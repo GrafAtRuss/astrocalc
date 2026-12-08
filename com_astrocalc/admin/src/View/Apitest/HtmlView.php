@@ -4,12 +4,14 @@ namespace Ermakov\Component\Astrocalc\Administrator\View\Apitest;
 
 defined('_JEXEC') or die;
 
+use Ermakov\Component\Astrocalc\Administrator\Helper\BiorhythmHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\HoroscopeHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\LangHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\NatalHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\ParamsHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\PsychomatrixHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\RequestHelper;
+use Ermakov\Component\Astrocalc\Administrator\Helper\TarotHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\Texts;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
