@@ -53,8 +53,22 @@ class PsychomatrixHelper
             'spirit' => [1, 5, 9],
             'temper' => [3, 5, 7],
         ];
+        $qualities = [];
         $traits = [];
         $paragraphs = [];
+
+        for ($number = 1; $number <= 9; $number++) {
+            $count = $counts[$number];
+            $level = $count >= 4 ? 4 : $count;
+            $title = Library::cellTitle($number, $lang);
+            $text = Library::cellText($number, $level, $lang);
+            $qualities[] = [
+                'key' => (string) $number,
+                'title' => $title,
+                'description' => $text,
+            ];
+            $paragraphs[] = $title . '. ' . $text;
+        }
 
         foreach ($lines as $key => $cells) {
             $sum = $counts[$cells[0]] + $counts[$cells[1]] + $counts[$cells[2]];
@@ -86,6 +100,7 @@ class PsychomatrixHelper
             'birth_date' => $birthDate,
             'language' => $lang,
             'character' => implode("\n\n", $paragraphs),
+            'qualities' => $qualities,
             'traits' => $traits,
         ];
     }

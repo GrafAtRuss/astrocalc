@@ -77,6 +77,8 @@ class Store
     {
         self::ensure();
         $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE);
+        $created = (new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
         $query = $db->getQuery(true)
             ->insert($db->quoteName('#__astrocalc_forecast'))
             ->columns([
@@ -90,14 +92,21 @@ class Store
                 $db->quote($person),
                 $db->quote($lang),
                 $db->quote($periodKey),
-                $db->quote(json_encode($payload, JSON_UNESCAPED_UNICODE)),
-                $db->quote((new \DateTime('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s')),
+                $db->quote($encoded),
+                $db->quote($created),
             ]));
 
         try {
             $db->setQuery($query)->execute();
         } catch (\Throwable $e) {
-            return;
+            $update = $db->getQuery(true)
+                ->update($db->quoteName('#__astrocalc_forecast'))
+                ->set($db->quoteName('payload') . ' = ' . $db->quote($encoded))
+                ->set($db->quoteName('created') . ' = ' . $db->quote($created))
+                ->where($db->quoteName('person_key') . ' = ' . $db->quote($person))
+                ->where($db->quoteName('language') . ' = ' . $db->quote($lang))
+                ->where($db->quoteName('period_key') . ' = ' . $db->quote($periodKey));
+            $db->setQuery($update)->execute();
         }
     }
 

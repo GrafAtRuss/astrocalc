@@ -20,24 +20,41 @@ class NatalHelper
         $jd = self::julianDay($dt);
         $asc = self::ascendant($jd, $longitude, $lang);
         $planets = self::planets($jd, $lang);
-        $reading = [];
+        $chart = Library::load('chart');
+        $houseWord = Library::lang($chart['titles']['house_word'] ?? [], $lang);
+        $ascIndex = ((int) floor((float) $asc['longitude'] / 30.0)) % 12;
+        $asc['house'] = 1;
+        $asc['house_name'] = '1 ' . $houseWord;
         $ascText = Library::natal('asc', $asc['sign'], $lang);
-        $asc['description'] = $ascText;
-        $ascLabel = Library::lang(Library::load('sky')['asc_name'] ?? [], $lang);
-
-        if ($ascText !== '') {
-            $reading[] = ($ascLabel !== '' ? $ascLabel : 'Asc') . ': ' . $asc['sign_name'] . '. ' . $ascText;
-        }
+        $ascHouse = Library::lang($chart['houses']['1'] ?? [], $lang);
+        $asc['description'] = trim($ascText . "\n\n" . $asc['house_name'] . '. ' . $ascHouse);
+        unset($asc['note']);
 
         foreach ($planets as &$planet) {
-            $text = Library::natal(strtolower($planet['body']), $planet['sign'], $lang);
-            $planet['description'] = $text;
-
-            if ($text !== '') {
-                $reading[] = $planet['body_name'] . ': ' . $planet['sign_name'] . '. ' . $text;
-            }
+            $signIndex = ((int) floor((float) $planet['longitude'] / 30.0)) % 12;
+            $house = (($signIndex - $ascIndex + 12) % 12) + 1;
+            $planet['house'] = $house;
+            $planet['house_name'] = $house . ' ' . $houseWord;
+            $signText = Library::natal(strtolower($planet['body']), $planet['sign'], $lang);
+            $houseText = Library::lang($chart['houses'][(string) $house] ?? [], $lang);
+            $planet['description'] = trim($signText . "\n\n" . $planet['house_name'] . '. ' . $houseText);
         }
         unset($planet);
+
+        $lons = ['asc' => (float) $asc['longitude']];
+
+        foreach ($planets as $planet) {
+            $lons[strtolower($planet['body'])] = (float) $planet['longitude'];
+        }
+
+        $links = self::natalLinks($lons, $lang);
+        $decoding = self::decoding($asc, $planets, $links, $lang);
+        $reading = [];
+        $reading[] = Library::lang($chart['titles']['decoding'] ?? [], $lang);
+
+        foreach ($decoding as $section) {
+            $reading[] = $section['title'] . "\n\n" . $section['text'];
+        }
 
         return [
             'birth_date' => $birthDate,
@@ -50,7 +67,9 @@ class NatalHelper
             'language' => $lang,
             'ascendant' => $asc,
             'planets' => $planets,
-            'reading' => implode("\n\n", $reading),
+            'aspects' => $links,
+            'decoding' => $decoding,
+            'reading' => trim(implode("\n\n", array_filter($reading))),
             'note' => Texts::line('natal_note', $lang),
         ];
     }
@@ -153,7 +172,164 @@ class NatalHelper
             'sign' => $sign['key'],
             'sign_name' => $sign['name'],
             'degree' => round(fmod($lon, 30.0), 2),
-            'note' => Texts::line('asc_note', $lang),
         ];
+    }
+
+    private static function natalLinks(array $lons, string $lang): array
+    {
+        $chart = Library::load('chart');
+        $angles = ['conjunction' => 0.0, 'sextile' => 60.0, 'square' => 90.0, 'trine' => 120.0, 'opposition' => 180.0];
+        $limits = ['conjunction' => 8.0, 'opposition' => 8.0, 'trine' => 6.0, 'square' => 6.0, 'sextile' => 4.0];
+        $names = array_keys($lons);
+        $hits = [];
+
+        for ($i = 0, $total = count($names); $i < $total; $i++) {
+            for ($j = $i + 1; $j < $total; $j++) {
+                $delta = abs($lons[$names[$i]] - $lons[$names[$j]]);
+                $delta = fmod($delta, 360.0);
+
+                if ($delta > 180) {
+                    $delta = 360 - $delta;
+                }
+
+                $best = null;
+
+                foreach ($angles as $aspect => $angle) {
+                    $orb = abs($delta - $angle);
+
+                    if ($orb > $limits[$aspect]) {
+                        continue;
+                    }
+
+                    if ($best === null || $orb < $best['orb']) {
+                        $best = ['aspect' => $aspect, 'orb' => $orb];
+                    }
+                }
+
+                if ($best === null) {
+                    continue;
+                }
+
+                $a = $names[$i];
+                $b = $names[$j];
+                $tone = in_array($best['aspect'], ['square', 'opposition'], true) ? 'hard' : ($best['aspect'] === 'conjunction' ? 'join' : 'soft');
+                $left = $a === 'asc' ? Library::lang(Library::load('sky')['asc_name'] ?? [], $lang) : Texts::line('body_' . $a, $lang);
+                $right = $b === 'asc' ? Library::lang(Library::load('sky')['asc_name'] ?? [], $lang) : Texts::line('body_' . $b, $lang);
+                $phrase = Library::lang($chart['aspects'][$best['aspect']] ?? [], $lang);
+                $one = Library::lang($chart['links'][$a][$tone] ?? [], $lang);
+                $two = Library::lang($chart['links'][$b][$tone] ?? [], $lang);
+                $hits[] = [
+                    'a' => $a,
+                    'b' => $b,
+                    'aspect' => $best['aspect'],
+                    'orb' => round($best['orb'], 2),
+                    'text' => trim($left . ' ' . $phrase . ' ' . $right . '. ' . $one . ' ' . $two),
+                ];
+            }
+        }
+
+        usort($hits, static function ($left, $right) {
+            return $left['orb'] <=> $right['orb'];
+        });
+
+        return array_slice($hits, 0, 4);
+    }
+
+    private static function decoding(array $asc, array $planets, array $links, string $lang): array
+    {
+        $chart = Library::load('chart');
+        $by = [];
+
+        foreach ($planets as $planet) {
+            $by[strtolower($planet['body'])] = $planet;
+        }
+
+        $place = static function (string $key) use ($asc, $by, $lang): string {
+            if ($key === 'asc') {
+                $label = Library::lang(Library::load('sky')['asc_name'] ?? [], $lang);
+
+                return ($label !== '' ? $label : 'Asc') . ': ' . $asc['sign_name'] . '. ' . ($asc['description'] ?? '');
+            }
+
+            $planet = $by[$key] ?? null;
+
+            if (!$planet) {
+                return '';
+            }
+
+            return $planet['body_name'] . ': ' . $planet['sign_name'] . '. ' . ($planet['description'] ?? '');
+        };
+        $join = static function (array $keys) use ($place): string {
+            $parts = [];
+
+            foreach ($keys as $key) {
+                $line = $place($key);
+
+                if ($line !== '') {
+                    $parts[] = $line;
+                }
+            }
+
+            return implode("\n\n", $parts);
+        };
+        $health = [Library::lang($chart['titles']['health_lead'] ?? [], $lang)];
+        $seen = [];
+
+        foreach ([$asc['sign'], $by['moon']['sign'] ?? '', $by['mars']['sign'] ?? ''] as $sign) {
+            if ($sign === '' || isset($seen[$sign])) {
+                continue;
+            }
+
+            $seen[$sign] = true;
+            $line = Library::lang($chart['health'][$sign] ?? [], $lang);
+
+            if ($line !== '') {
+                $health[] = $line;
+            }
+        }
+
+        $sixth = [];
+
+        foreach ($planets as $planet) {
+            if ((int) ($planet['house'] ?? 0) === 6) {
+                $sixth[] = $planet['body_name'];
+            }
+        }
+
+        if ($sixth) {
+            $health[] = implode(', ', $sixth) . '. ' . Library::lang($chart['houses']['6'] ?? [], $lang);
+        }
+
+        $linkText = [];
+
+        foreach ($links as $link) {
+            if (($link['text'] ?? '') !== '') {
+                $linkText[] = $link['text'];
+            }
+        }
+
+        if (!$linkText) {
+            $linkText[] = Library::lang($chart['titles']['links_quiet'] ?? [], $lang);
+        }
+
+        $sections = [
+            ['general', $join(['asc', 'sun', 'moon'])],
+            ['love', $join(['venus', 'mars'])],
+            ['work', $join(['mercury', 'jupiter', 'saturn'])],
+            ['health', trim(implode("\n\n", array_filter($health)))],
+            ['background', $join(['uranus', 'neptune', 'pluto'])],
+            ['links', trim(implode("\n\n", array_filter($linkText)))],
+        ];
+        $out = [];
+
+        foreach ($sections as [$key, $text]) {
+            $out[] = [
+                'key' => $key,
+                'title' => Library::lang($chart['titles'][$key] ?? [], $lang),
+                'text' => $text,
+            ];
+        }
+
+        return $out;
     }
 }

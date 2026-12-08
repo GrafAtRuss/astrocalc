@@ -113,7 +113,14 @@ $endpoints = [
 	<?php if (!empty($this->result['character'])) : ?>
 		<div class="card mb-3"><div class="card-body"><?php echo nl2br($this->escape($this->result['character']), false); ?></div></div>
 	<?php endif; ?>
-	<?php if (!empty($this->result['horoscope'])) : ?>
+	<?php if (!empty($this->result['categories']) && is_array($this->result['categories'])) : ?>
+		<?php foreach ($this->result['categories'] as $category) : ?>
+			<div class="card mb-3"><div class="card-body">
+				<h3><?php echo $this->escape($category['title'] ?? ''); ?> — <?php echo (int) ($category['score'] ?? 0); ?> / 10</h3>
+				<p class="mb-0"><?php echo nl2br($this->escape($category['text'] ?? ''), false); ?></p>
+			</div></div>
+		<?php endforeach; ?>
+	<?php elseif (!empty($this->result['horoscope'])) : ?>
 		<div class="card mb-3"><div class="card-body">
 			<p><strong><?php echo $this->escape($this->result['sign_name'] ?? ''); ?></strong> — <?php echo $this->escape($this->result['period_name'] ?? ''); ?></p>
 			<p class="mb-0"><?php echo nl2br($this->escape($this->result['horoscope']), false); ?></p>
@@ -122,21 +129,29 @@ $endpoints = [
 	<?php if (!empty($this->result['planets']) && is_array($this->result['planets'])) : ?>
 		<p><?php echo $this->escape($this->result['note'] ?? ''); ?></p>
 		<table class="table">
-			<thead><tr><th></th><th></th><th>°</th></tr></thead>
+			<thead><tr><th></th><th></th><th>°</th><th></th></tr></thead>
 			<tbody>
 				<?php if (!empty($this->result['ascendant'])) : ?>
 					<tr>
 						<td>Asc</td>
 						<td><?php echo $this->escape($this->result['ascendant']['sign_name']); ?></td>
 						<td><?php echo $this->escape((string) $this->result['ascendant']['degree']); ?></td>
+						<td><?php echo $this->escape($this->result['ascendant']['house_name'] ?? ''); ?></td>
 					</tr>
+					<?php if (!empty($this->result['ascendant']['description'])) : ?>
+						<tr><td colspan="4"><?php echo nl2br($this->escape($this->result['ascendant']['description']), false); ?></td></tr>
+					<?php endif; ?>
 				<?php endif; ?>
 				<?php foreach ($this->result['planets'] as $planet) : ?>
 					<tr>
 						<td><?php echo $this->escape($planet['body_name']); ?></td>
 						<td><?php echo $this->escape($planet['sign_name']); ?></td>
 						<td><?php echo $this->escape((string) $planet['degree']); ?></td>
+						<td><?php echo $this->escape($planet['house_name'] ?? ''); ?></td>
 					</tr>
+					<?php if (!empty($planet['description'])) : ?>
+						<tr><td colspan="4"><?php echo nl2br($this->escape($planet['description']), false); ?></td></tr>
+					<?php endif; ?>
 				<?php endforeach; ?>
 			</tbody>
 		</table>

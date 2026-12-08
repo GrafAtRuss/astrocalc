@@ -1,14 +1,14 @@
-# Астрокалькулятор 1.2.1
+# Астрокалькулятор 1.3.0
 
-Административный компонент Joomla **4.3+ / 5 / 6** и плагин Web Services. Один установочный пакет: `pkg_astrocalc-1.2.1-j4-j6.zip`.
+Административный компонент Joomla **4.3+ / 5 / 6** и плагин Web Services. Один установочный пакет: `pkg_astrocalc-1.3.0-j4-j6.zip`.
 
 Языки интерфейса и ответов API: русский, украинский, белорусский, английский.
 
 ## Что считает
 
-1. **Натальная карта** по дате, времени, часовому поясу и координатам. Положения Солнца, Луны, Меркурия, Венеры, Марса, Юпитера, Сатурна, Урана, Нептуна, Плутона и асцендента — по средним элементам, погрешность около одного градуса. Это не Swiss Ephemeris. У каждой точки есть текст положения в знаке, поле `reading` собирает их в одно чтение. Пометка о погрешности лежит в `note`.
-2. **Характер по дате рождения** — квадрат Пифагора. Наружу выходят восемь качеств: целеустремлённость, семейность, стабильность, самооценка, материальное благополучие, талант, духовность и темперамент. Поле `character` — связный текст. Сетки, числа ячеек и рабочие суммы не отдаются.
-3. **Личный гороскоп** по транзитам к натальной карте на вчера, сегодня, завтра, послезавтра, неделю, месяц и год. Текст пишется один раз на календарный срок и человека и хранится в `#__astrocalc_forecast`. Повторный запрос той же даты возвращает ту же запись. В дневном тексте нет слова «сегодня»: дата названа календарём.
+1. **Натальная карта** по дате, времени, часовому поясу и координатам. Положения приблизительные, погрешность около одного градуса. Поле `reading` — расшифровка: общий разбор, любовь, работа и деньги, здоровье, долгий фон и связи карты. У точки есть текст знака и дом.
+2. **Характер по дате рождения** — квадрат Пифагора. Сначала девять качеств от «характер, сила воли» до «память, ум», затем линии: целеустремлённость, семейность, стабильность, самооценка, достаток, талант, духовность и темперамент. Сетки и счёта цифр нет.
+3. **Личный гороскоп** по транзитам на вчера, сегодня, завтра, послезавтра, неделю, месяц и год. Четыре темы: общий, любовный, работа, здоровье, у каждой оценка от 1 до 10. Текст пишется один раз на срок и хранится в `#__astrocalc_forecast`.
 4. **Биоритмы**: физический цикл 23 дня, эмоциональный 28, интеллектуальный 33. Процент от −100 до 100, фаза и критический день.
 5. **Таро**: карта дня и расклад из семи карт на неделю. Случайный жребий один раз на пользователя API и срок, дальше чтение из `#__astrocalc_tarot`. Необязательный `user_key` отделяет людей будущего приложения под одним токеном Joomla.
 
@@ -65,10 +65,10 @@ python3 dev/write_guide.py
 python3 build_package.py
 ```
 
-Архив: `dist/pkg_astrocalc-1.2.1-j4-j6.zip`.
+Архив: `dist/pkg_astrocalc-1.3.0-j4-j6.zip`.
 
 ## English
 
-Administrator component and Web Services plugin for Joomla 4.3+, 5 and 6. Install `pkg_astrocalc-1.2.1-j4-j6.zip`. Approximate natal chart with a written reading (~1°, not Swiss Ephemeris), character by eight qualities, a transit horoscope stored per day, week, month and year, biorhythms, a daily tarot card and a weekly spread. Languages: `lang=ru|uk|be|en`.
+Administrator component and Web Services plugin for Joomla 4.3+, 5 and 6. Install `pkg_astrocalc-1.3.0-j4-j6.zip`. Approximate natal chart with a written reading (~1°), character from willpower through memory plus the line qualities, a transit horoscope in four scored categories, biorhythms, a daily tarot card and a weekly spread. Languages: `lang=ru|uk|be|en`.
 
 There is no configuration API. Ad and RuStore fields are an admin memo for a future app. The RuStore public key never leaves the administrator. External routes need `X-Joomla-Token`.

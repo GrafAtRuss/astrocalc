@@ -44,7 +44,7 @@ class ForecastHelper
         $window = self::window($now, $period);
         $stored = Store::forecastGet(Store::personKey($data), $lang, $window['key']);
 
-        if (is_array($stored)) {
+        if (is_array($stored) && (int) ($stored['version'] ?? 0) >= 2 && !empty($stored['categories'])) {
             $stored['period'] = $period;
             $stored['period_name'] = Texts::line('period_' . $period, $lang);
             $stored['from_database'] = true;
@@ -68,7 +68,15 @@ class ForecastHelper
             }
         }
 
+        $categories = self::categories($window, $sky, (string) $data['birth_date'], $lang);
+        $joined = [];
+
+        foreach ($categories as $category) {
+            $joined[] = $category['title'] . "\n\n" . $category['text'];
+        }
+
         $payload = [
+            'version' => 2,
             'birth_date' => $data['birth_date'],
             'language' => $lang,
             'sign' => $sun['sign'] ?? '',
@@ -76,7 +84,8 @@ class ForecastHelper
             'period' => $period,
             'period_name' => Texts::line('period_' . $period, $lang),
             'period_key' => $window['key'],
-            'horoscope' => self::prose($window, $sky, $data['birth_date'], $lang),
+            'horoscope' => trim(implode("\n\n", $joined)),
+            'categories' => $categories,
             'sky' => $sky,
             'note' => Library::lang(Library::load('sky')['note'] ?? [], $lang),
             'from_database' => false,
@@ -197,7 +206,7 @@ class ForecastHelper
 
         $picked = [];
 
-        foreach (array_slice($rows, 0, $window['take']) as $row) {
+        foreach (array_slice($rows, 0, 12) as $row) {
             $picked[] = [
                 'transit' => $row['transit'],
                 'natal' => $row['natal'],
@@ -392,5 +401,122 @@ class ForecastHelper
         }
 
         return 'mixed';
+    }
+
+    private static function categories(array $window, array $sky, string $birthDate, string $lang): array
+    {
+        $bank = Library::load('scores');
+        $out = [];
+
+        foreach (['general', 'love', 'work', 'health'] as $key) {
+            $hits = $key === 'general' ? $sky : array_values(array_filter($sky, static function ($hit) use ($key) {
+                return in_array($key, self::tags($hit), true);
+            }));
+            $score = self::scoreOf($hits);
+            $lines = [];
+
+            if ($key === 'general') {
+                $lines[] = self::intro($window, Library::load('sky'), $lang);
+
+                if ($window['mode'] === 'day') {
+                    $moon = Texts::signFromLongitude(NatalHelper::longitudes($window['anchor'])['moon'], $lang);
+                    $copy = Library::load('sky');
+                    $lines[] = strtr(Library::lang($copy['moon_lead'] ?? [], $lang), ['{sign}' => $moon['name']])
+                        . ' ' . Library::lang($copy['moon'][$moon['key']] ?? [], $lang);
+                }
+
+                if ($window['mode'] !== 'year') {
+                    $lines[] = Library::lang(Library::load('sky')['phase'][(string) self::solarPhase($birthDate, $window['anchor'])] ?? [], $lang);
+                }
+            }
+
+            $lines[] = strtr(Library::lang($bank['score'] ?? [], $lang), ['{score}' => (string) $score]);
+            $take = $window['mode'] === 'day' ? 1 : 2;
+            $used = 0;
+
+            foreach (array_slice($hits, 0, $take) as $hit) {
+                $lines[] = self::aspectLine($hit, $lang);
+                $used++;
+            }
+
+            if ($used === 0) {
+                $lines[] = Library::lang($bank['categories'][$key]['quiet'] ?? [], $lang);
+            }
+
+            $band = $score <= 3 ? 'low' : ($score <= 5 ? 'uneven' : ($score <= 7 ? 'steady' : 'high'));
+            $lines[] = Library::lang($bank['categories'][$key][$band] ?? [], $lang);
+            $out[] = [
+                'key' => $key,
+                'title' => Library::lang($bank['categories'][$key]['title'] ?? [], $lang),
+                'score' => $score,
+                'text' => trim(implode("\n\n", array_filter($lines, static function ($line) {
+                    return trim((string) $line) !== '';
+                }))),
+            ];
+        }
+
+        return $out;
+    }
+
+    private static function tags(array $hit): array
+    {
+        $points = [$hit['transit'], $hit['natal']];
+        $tags = ['general'];
+
+        if (array_intersect($points, ['venus', 'moon', 'mars'])) {
+            $tags[] = 'love';
+        }
+
+        if (array_intersect($points, ['sun', 'mercury', 'saturn', 'jupiter', 'mars'])) {
+            $tags[] = 'work';
+        }
+
+        if (array_intersect($points, ['mars', 'moon', 'saturn', 'asc', 'sun'])) {
+            $tags[] = 'health';
+        }
+
+        return $tags;
+    }
+
+    private static function scoreOf(array $hits): int
+    {
+        if (!$hits) {
+            return 6;
+        }
+
+        $sum = 0.0;
+
+        foreach (array_slice($hits, 0, 3) as $hit) {
+            $aspect = $hit['aspect'];
+
+            if ($aspect === 'trine') {
+                $sign = 1.6;
+            } elseif ($aspect === 'sextile') {
+                $sign = 1.0;
+            } elseif ($aspect === 'conjunction') {
+                $sign = in_array($hit['transit'], ['saturn', 'mars'], true) ? -0.4 : 0.8;
+            } elseif ($aspect === 'square') {
+                $sign = -1.6;
+            } else {
+                $sign = -1.4;
+            }
+
+            $sum += $sign * max(0.35, 1 - ((float) $hit['orb'] / 8));
+        }
+
+        return (int) max(1, min(10, (int) round(6 + $sum)));
+    }
+
+    private static function aspectLine(array $hit, string $lang): string
+    {
+        $copy = Library::load('sky');
+        $meaning = Library::aspect($hit['transit'], $hit['aspect'], $hit['natal'], $lang);
+
+        return trim(strtr(Library::lang($copy['aspect_lead'] ?? [], $lang), [
+            '{transit}' => Texts::line('body_' . $hit['transit'], $lang),
+            '{aspect}' => Library::lang($copy['aspect_phrase'][$hit['aspect']] ?? [], $lang),
+            '{natal}' => Library::lang($copy['natal_to'][$hit['natal']] ?? [], $lang),
+            '{text}' => $meaning,
+        ]));
     }
 }

@@ -39,6 +39,18 @@ class Library
         return self::lang(self::load('traits')[$key][(string) $level] ?? [], $lang);
     }
 
+    public static function cellTitle(int $number, string $lang): string
+    {
+        return self::lang(self::load('cells')[(string) $number]['title'] ?? [], $lang);
+    }
+
+    public static function cellText(int $number, int $level, string $lang): string
+    {
+        $level = max(0, min(4, $level));
+
+        return self::lang(self::load('cells')[(string) $number][(string) $level] ?? [], $lang);
+    }
+
     public static function natal(string $body, string $sign, string $lang): string
     {
         return self::lang(self::load('natal')[$body][$sign] ?? [], $lang);
