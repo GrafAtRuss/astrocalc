@@ -4,6 +4,7 @@ namespace Ermakov\Component\Astrocalc\Api\Controller;
 
 defined('_JEXEC') or die;
 
+use Ermakov\Component\Astrocalc\Administrator\Helper\AccessHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\BiorhythmHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\HoroscopeHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\NatalHelper;
@@ -18,50 +19,67 @@ class AstroController extends BaseController
     public function natal(): void
     {
         $data = RequestHelper::collect($this->input);
-        $this->send(NatalHelper::calculate(
+        $this->send(AccessHelper::present(NatalHelper::calculate(
             (string) ($data['birth_date'] ?? ''),
             (string) $data['birth_time'],
             (float) $data['latitude'],
             (float) $data['longitude'],
             (string) $data['timezone'],
             (string) $data['lang']
-        ));
+        ), $data, 'natal'));
     }
 
     public function psychomatrix(): void
     {
         $data = RequestHelper::collect($this->input);
-        $this->send(PsychomatrixHelper::calculate((string) ($data['birth_date'] ?? ''), (string) $data['lang']));
+        $this->send(AccessHelper::present(
+            PsychomatrixHelper::calculate((string) ($data['birth_date'] ?? ''), (string) $data['lang']),
+            $data,
+            'psychomatrix'
+        ));
     }
 
     public function horoscope(): void
     {
         $data = RequestHelper::collect($this->input);
-        $this->send(HoroscopeHelper::get($data));
+        $this->send(AccessHelper::present(HoroscopeHelper::get($data), $data, 'horoscope'));
     }
 
     public function biorhythm(): void
     {
         $data = RequestHelper::collect($this->input);
         $on = (string) ($data['on_date'] ?? '');
-        $this->send(BiorhythmHelper::calculate(
+        $this->send(AccessHelper::present(BiorhythmHelper::calculate(
             (string) ($data['birth_date'] ?? ''),
             $on,
             (string) $data['timezone'],
             (string) $data['lang']
-        ));
+        ), $data, 'biorhythm'));
     }
 
     public function tarotday(): void
     {
         $data = RequestHelper::collect($this->input);
-        $this->send($this->tarot('daily', $data));
+        $this->send(AccessHelper::present($this->tarot('daily', $data), $data, 'tarot_day'));
     }
 
     public function tarotweek(): void
     {
         $data = RequestHelper::collect($this->input);
-        $this->send($this->tarot('weekly', $data));
+        $this->send(AccessHelper::present($this->tarot('weekly', $data), $data, 'tarot_week'));
+    }
+
+    public function access(): void
+    {
+        $data = RequestHelper::collect($this->input);
+        $this->send(AccessHelper::register($data));
+    }
+
+    public function options(): void
+    {
+        $this->cors();
+        $this->app->setHeader('status', '204', true);
+        $this->app->close();
     }
 
     private function tarot(string $method, array $data): array
@@ -78,9 +96,18 @@ class AstroController extends BaseController
     {
         $ok = $forceOk || !isset($payload['error']);
         $code = $ok ? 200 : 400;
+        $this->cors();
         $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
         $this->app->setHeader('status', (string) $code, true);
         echo new JsonResponse($payload, $ok ? null : (string) ($payload['error'] ?? 'error'), !$ok);
         $this->app->close();
+    }
+
+    private function cors(): void
+    {
+        $this->app->setHeader('Access-Control-Allow-Origin', '*', true);
+        $this->app->setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Joomla-Token', true);
+        $this->app->setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS', true);
+        $this->app->setHeader('Access-Control-Max-Age', '86400', true);
     }
 }

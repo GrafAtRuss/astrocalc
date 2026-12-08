@@ -24,6 +24,9 @@ $params = $this->params;
 					<a class="btn btn-outline-primary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=apitest'); ?>">
 						<?php echo Text::_('COM_ASTROCALC_OPEN_TEST'); ?>
 					</a>
+					<a class="btn btn-outline-primary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=access'); ?>">
+						<?php echo Text::_('COM_ASTROCALC_OPEN_ACCESS'); ?>
+					</a>
 					<a class="btn btn-outline-secondary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=guide'); ?>">
 						<?php echo Text::_('COM_ASTROCALC_OPEN_GUIDE'); ?>
 					</a>
@@ -65,6 +68,10 @@ $params = $this->params;
 						<tr>
 							<td><?php echo Text::_('COM_ASTROCALC_EP_TAROT_WEEK'); ?></td>
 							<td><code>POST/GET /api/index.php/v1/astrocalc/tarot/week</code></td>
+						</tr>
+						<tr>
+							<td><?php echo Text::_('COM_ASTROCALC_EP_ACCESS'); ?></td>
+							<td><code>POST/GET /api/index.php/v1/astrocalc/access</code></td>
 						</tr>
 					</tbody>
 				</table>

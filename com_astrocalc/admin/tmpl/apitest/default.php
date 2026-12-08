@@ -15,6 +15,7 @@ $endpoints = [
     'biorhythm' => 'COM_ASTROCALC_EP_BIO',
     'tarot_day' => 'COM_ASTROCALC_EP_TAROT_DAY',
     'tarot_week' => 'COM_ASTROCALC_EP_TAROT_WEEK',
+    'access' => 'COM_ASTROCALC_EP_ACCESS',
 ];
 ?>
 <p><?php echo Text::_('COM_ASTROCALC_API_HELP'); ?></p>
@@ -69,6 +70,10 @@ $endpoints = [
 			<input class="form-control" type="text" name="user_key" id="user_key" value="<?php echo $this->escape($f['user_key']); ?>">
 		</div>
 		<div class="col-md-3 mb-3">
+			<label class="form-label" for="device_code"><?php echo Text::_('COM_ASTROCALC_DEVICE_CODE'); ?></label>
+			<input class="form-control" type="text" name="device_code" id="device_code" value="<?php echo $this->escape($f['device_code']); ?>">
+		</div>
+		<div class="col-md-3 mb-3">
 			<label class="form-label" for="on_date"><?php echo Text::_('COM_ASTROCALC_ON_DATE'); ?></label>
 			<input class="form-control" type="date" name="on_date" id="on_date" value="<?php echo $this->escape($f['on_date']); ?>">
 		</div>
@@ -80,7 +85,27 @@ $endpoints = [
 </form>
 
 <?php if (is_array($this->result)) : ?>
+	<style>
+		[data-color-scheme="dark"] pre.bg-light,
+		[data-bs-theme="dark"] pre.bg-light,
+		body.dark pre.bg-light {
+			background-color: #000 !important;
+			color: #f2f2f2 !important;
+			border-color: #2a2a2a !important;
+		}
+		@media (prefers-color-scheme: dark) {
+			html[data-color-scheme="os"] pre.bg-light,
+			html[data-bs-theme="auto"] pre.bg-light {
+				background-color: #000 !important;
+				color: #f2f2f2 !important;
+				border-color: #2a2a2a !important;
+			}
+		}
+	</style>
 	<h3><?php echo Text::_('COM_ASTROCALC_RESULT'); ?></h3>
+	<?php if (!empty($this->result['lock'])) : ?>
+		<div class="alert alert-info"><?php echo $this->escape($this->result['lock']); ?></div>
+	<?php endif; ?>
 	<?php if (!empty($this->result['error'])) : ?>
 		<div class="alert alert-warning"><?php echo $this->escape($this->result['error']); ?></div>
 	<?php endif; ?>

@@ -4,6 +4,7 @@ namespace Ermakov\Component\Astrocalc\Administrator\View\Apitest;
 
 defined('_JEXEC') or die;
 
+use Ermakov\Component\Astrocalc\Administrator\Helper\AccessHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\BiorhythmHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\HoroscopeHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\LangHelper;
@@ -52,6 +53,7 @@ class HtmlView extends BaseHtmlView
             'period' => $input->getCmd('period', 'today'),
             'lang' => $input->getCmd('lang', ParamsHelper::get('default_lang', 'ru')),
             'user_key' => $input->getString('user_key', 'demo'),
+            'device_code' => $input->getString('device_code', ''),
             'on_date' => $input->getString('on_date', ''),
         ];
         $this->result = null;
@@ -73,42 +75,40 @@ class HtmlView extends BaseHtmlView
     {
         $data = RequestHelper::collect(Factory::getApplication()->getInput());
         $endpoint = $this->form['endpoint'];
+        $user = Factory::getApplication()->getIdentity();
+        $key = TarotHelper::userKey((string) ($data['user_key'] ?? ''));
+
+        if ($endpoint === 'access') {
+            return AccessHelper::register($data);
+        }
 
         if ($endpoint === 'psychomatrix') {
-            return PsychomatrixHelper::calculate((string) ($data['birth_date'] ?? ''), (string) $data['lang']);
-        }
-
-        if ($endpoint === 'horoscope') {
-            return HoroscopeHelper::get($data);
-        }
-
-        if ($endpoint === 'biorhythm') {
-            return BiorhythmHelper::calculate(
+            $result = PsychomatrixHelper::calculate((string) ($data['birth_date'] ?? ''), (string) $data['lang']);
+        } elseif ($endpoint === 'horoscope') {
+            $result = HoroscopeHelper::get($data);
+        } elseif ($endpoint === 'biorhythm') {
+            $result = BiorhythmHelper::calculate(
                 (string) ($data['birth_date'] ?? ''),
                 (string) ($data['on_date'] ?? ''),
                 (string) $data['timezone'],
                 (string) $data['lang']
             );
+        } elseif ($endpoint === 'tarot_day') {
+            $result = TarotHelper::daily((int) $user->id, $key, (string) $data['timezone'], (string) $data['lang']);
+        } elseif ($endpoint === 'tarot_week') {
+            $result = TarotHelper::weekly((int) $user->id, $key, (string) $data['timezone'], (string) $data['lang']);
+        } else {
+            $result = NatalHelper::calculate(
+                (string) ($data['birth_date'] ?? ''),
+                (string) $data['birth_time'],
+                (float) $data['latitude'],
+                (float) $data['longitude'],
+                (string) $data['timezone'],
+                (string) $data['lang']
+            );
+            $endpoint = 'natal';
         }
 
-        $user = Factory::getApplication()->getIdentity();
-        $key = TarotHelper::userKey((string) ($data['user_key'] ?? ''));
-
-        if ($endpoint === 'tarot_day') {
-            return TarotHelper::daily((int) $user->id, $key, (string) $data['timezone'], (string) $data['lang']);
-        }
-
-        if ($endpoint === 'tarot_week') {
-            return TarotHelper::weekly((int) $user->id, $key, (string) $data['timezone'], (string) $data['lang']);
-        }
-
-        return NatalHelper::calculate(
-            (string) ($data['birth_date'] ?? ''),
-            (string) $data['birth_time'],
-            (float) $data['latitude'],
-            (float) $data['longitude'],
-            (string) $data['timezone'],
-            (string) $data['lang']
-        );
+        return AccessHelper::present($result, $data, $endpoint);
     }
 }

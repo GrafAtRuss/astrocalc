@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101410">
+<title>Астрокалькулятор</title>
+<style>
+@font-face { font-family: Literata; src: url("fonts/literata-cyr.woff2") format("woff2"); font-weight: 600; unicode-range: U+0400-04FF, U+0500-052F; font-display: swap; }
+@font-face { font-family: Literata; src: url("fonts/literata-lat.woff2") format("woff2"); font-weight: 600; unicode-range: U+0000-00FF; font-display: swap; }
+@font-face { font-family: Manrope; src: url("fonts/manrope-cyr.woff2") format("woff2"); font-weight: 400; unicode-range: U+0400-04FF, U+0500-052F; font-display: swap; }
+@font-face { font-family: Manrope; src: url("fonts/manrope-lat.woff2") format("woff2"); font-weight: 400; unicode-range: U+0000-00FF; font-display: swap; }
+@font-face { font-family: Manrope; src: url("fonts/manrope-cyr-600.woff2") format("woff2"); font-weight: 600; unicode-range: U+0400-04FF, U+0500-052F; font-display: swap; }
+@font-face { font-family: Manrope; src: url("fonts/manrope-lat-600.woff2") format("woff2"); font-weight: 600; unicode-range: U+0000-00FF; font-display: swap; }
+:root {
+  --bg: #101410;
+  --bg-2: #0b0e0c;
+  --surface: #1a211c;
+  --surface-2: #232b26;
+  --line: #334037;
+  --text: #f3efe4;
+  --muted: #a3b0a6;
+  --gold: #e0b15a;
+  --gold-ink: #1c1408;
+  --danger: #e7b2a4;
+  color-scheme: dark;
+  font-family: Manrope, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg-2); color: var(--text); }
+body { min-height: 100dvh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.app {
+  width: min(440px, 100%);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+header h1 {
+  margin: 0;
+  font-family: Literata, Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.status {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.chip {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--gold);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+main { padding: 0.25rem 1.25rem 1.25rem; flex: 1; }
+.lead { color: var(--muted); margin: 0 0 1rem; line-height: 1.5; }
+.panel { display: none; }
+.panel.on { display: block; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+.field { margin-bottom: 0.75rem; flex: 1; min-width: 8rem; }
+input, select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  padding: 0.75rem 0.8rem;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--gold); }
+.btn {
+  appearance: none;
+  border: 0;
+  background: var(--gold);
+  color: var(--gold-ink);
+  border-radius: 0.8rem;
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+  width: 100%;
+  min-height: 2.75rem;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.btn:disabled { opacity: 0.55; }
+.seg { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+.seg button {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  min-height: 2.4rem;
+}
+.seg button.on { background: var(--surface-2); color: var(--text); border-color: var(--gold); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.95rem 1rem;
+  margin: 0.75rem 0;
+}
+.card h2, .card h3 { font-family: Literata, Georgia, serif; font-weight: 600; margin: 0 0 0.4rem; }
+.card p { margin: 0.35rem 0 0; line-height: 1.55; white-space: pre-wrap; }
+.score-top, .bio-top { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.bar, .bio {
+  height: 0.35rem;
+  background: var(--surface-2);
+  border-radius: 99px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  position: relative;
+}
+.bar > span { display: block; height: 100%; background: var(--gold); }
+.bio > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--gold);
+}
+.muted { color: var(--muted); }
+.alert {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--danger);
+  border-radius: 0.8rem;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 0.8rem;
+}
+.lock { color: var(--text); }
+.code {
+  font-family: ui-monospace, "SFMono-Regular", monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  word-break: break-all;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+td { padding: 0.45rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:last-child { text-align: right; color: var(--muted); }
+nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(440px, 100%);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.15rem;
+  background: #141a16;
+  border-top: 1px solid var(--line);
+  padding: 0.35rem 0.3rem calc(0.4rem + env(safe-area-inset-bottom));
+}
+nav button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.62rem;
+  min-height: 3.1rem;
+  padding: 0.2rem;
+}
+nav button svg { width: 1.25rem; height: 1.25rem; }
+nav button.on { color: var(--gold); }
+.ad {
+  margin: 0.5rem 1.25rem 0;
+  border: 1px dashed var(--line);
+  border-radius: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.ad b { color: var(--text); font-weight: 600; letter-spacing: 0.08em; font-size: 0.68rem; text-transform: uppercase; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 5.6rem;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.82rem;
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1 id="brand">Астрокалькулятор</h1>
+      <p class="status" id="status"></p>
+    </div>
+    <button class="chip" id="codeChip" type="button"></button>
+  </header>
+  <main>
+    <section class="panel on" id="panel-natal"></section>
+    <section class="panel" id="panel-character"></section>
+    <section class="panel" id="panel-horoscope"></section>
+    <section class="panel" id="panel-bio"></section>
+    <section class="panel" id="panel-tarot"></section>
+    <section class="panel" id="panel-access"></section>
+    <div class="alert" id="error" hidden></div>
+    <div id="out"></div>
+  </main>
+  <aside class="ad" id="ad"><b id="adLabel">Реклама</b><div id="adText"></div></aside>
+</div>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<script>
+const UI = {
+  ru: { brand:"Астрокалькулятор", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", access:"Доступ",
+    leadNatal:"Положения и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
+    leadHoro:"Четыре темы, у каждой оценка из десяти. Неделя, месяц и год открываются с полным доступом.", leadBio:"Три цикла: тело, чувства и ум.", leadTarot:"Карта дня своя у этого кода. Расклад недели — с полным доступом.",
+    leadAccess:"Этот код принадлежит только этой установке. Приложение само отправляет его на сайт. Полный доступ без рекламы выдаёт администратор вручную.",
+    run:"Рассчитать", dayCard:"Карта дня", week:"Расклад недели", send:"Отправить код на сайт", copy:"Скопировать код", copied:"Код скопирован",
+    site:"Адрес сайта", token:"Токен", lang:"Язык", name:"Подпись для администратора", birth:"Дата рождения", time:"Время", tz:"Часовой пояс", lat:"Широта", lon:"Долгота",
+    here:"Моё место", need:"Укажите адрес сайта и токен на вкладке «Доступ».", needDate:"Нужна дата рождения.", fail:"Сервер не ответил.", working:"Считаю…",
+    full:"Полный доступ, без рекламы", free:"С рекламой", wait:"Код ещё не отправлен",
+    ad:"Место для объявления. Оно пропадёт, когда администратор выдаст этому коду полный доступ.",
+    yest:"Вчера", today:"Сегодня", tom:"Завтра", after:"Послезавтра", weekL:"Неделя", month:"Месяц", year:"Год",
+    asc:"Асцендент", house:"дом", score:"из 10", critical:"критический день", profile:"Данные рождения", edit:"Править" },
+  uk: { brand:"Астрокалькулятор", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Біоритми", tarot:"Таро", access:"Доступ",
+    leadNatal:"Положення і, за повного доступу, письмове розшифрування.", leadChar:"Дев’ять якостей від сили волі до пам’яті і вісім ліній. Без сітки і без лічби цифр.",
+    leadHoro:"Чотири теми, у кожної оцінка з десяти. Тиждень, місяць і рік відкриваються з повним доступом.", leadBio:"Три цикли: тіло, почуття і розум.", leadTarot:"Карта дня своя в цього коду. Розклад тижня — з повним доступом.",
+    leadAccess:"Цей код належить лише цій установці. Застосунок сам надсилає його на сайт. Повний доступ без реклами видає адміністратор вручну.",
+    run:"Розрахувати", dayCard:"Карта дня", week:"Розклад тижня", send:"Надіслати код на сайт", copy:"Скопіювати код", copied:"Код скопійовано",
+    site:"Адреса сайту", token:"Токен", lang:"Мова", name:"Підпис для адміністратора", birth:"Дата народження", time:"Час", tz:"Часовий пояс", lat:"Широта", lon:"Довгота",
+    here:"Моє місце", need:"Вкажіть адресу сайту і токен на вкладці «Доступ».", needDate:"Потрібна дата народження.", fail:"Сервер не відповів.", working:"Рахую…",
+    full:"Повний доступ, без реклами", free:"З рекламою", wait:"Код ще не надіслано",
+    ad:"Місце для оголошення. Воно зникне, коли адміністратор видасть цьому коду повний доступ.",
+    yest:"Учора", today:"Сьогодні", tom:"Завтра", after:"Післязавтра", weekL:"Тиждень", month:"Місяць", year:"Рік",
+    asc:"Асцендент", house:"дім", score:"із 10", critical:"критичний день", profile:"Дані народження", edit:"Правити" },
+  be: { brand:"Астракалькулятар", natal:"Натал", character:"Характар", horo:"Гараскоп", bio:"Біярытмы", tarot:"Таро", access:"Доступ",
+    leadNatal:"Палажэнні і, пры поўным доступе, пісьмовая расшыфроўка.", leadChar:"Дзевяць якасцей ад сілы волі да памяці і восем ліній. Без сеткі і без ліку лічбаў.",
+    leadHoro:"Чатыры тэмы, у кожнай адзнака з дзесяці. Тыдзень, месяц і год адкрываюцца з поўным доступам.", leadBio:"Тры цыклы: цела, пачуцці і розум.", leadTarot:"Карта дня свая ў гэтага кода. Расклад тыдня — з поўным доступам.",
+    leadAccess:"Гэты код належыць толькі гэтай усталяванцы. Праграма сама адпраўляе яго на сайт. Поўны доступ без рэкламы выдае адміністратар уручную.",
+    run:"Разлічыць", dayCard:"Карта дня", week:"Расклад тыдня", send:"Адправіць код на сайт", copy:"Скапіяваць код", copied:"Код скапіяваны",
+    site:"Адрас сайта", token:"Токен", lang:"Мова", name:"Подпіс для адміністратара", birth:"Дата нараджэння", time:"Час", tz:"Часавы пояс", lat:"Шырата", lon:"Даўгата",
+    here:"Маё месца", need:"Пазначце адрас сайта і токен на ўкладцы «Доступ».", needDate:"Патрэбная дата нараджэння.", fail:"Сервер не адказаў.", working:"Лічу…",
+    full:"Поўны доступ, без рэкламы", free:"З рэкламай", wait:"Код яшчэ не адпраўлены",
+    ad:"Месца для аб’явы. Яно знікне, калі адміністратар выдасць гэтаму коду поўны доступ.",
+    yest:"Учора", today:"Сёння", tom:"Заўтра", after:"Паслязаўтра", weekL:"Тыдзень", month:"Месяц", year:"Год",
+    asc:"Асцэндэнт", house:"дом", score:"з 10", critical:"крытычны дзень", profile:"Даныя нараджэння", edit:"Правіць" },
+  en: { brand:"Astro Calculator", natal:"Natal", character:"Character", horo:"Horoscope", bio:"Biorhythm", tarot:"Tarot", access:"Access",
+    leadNatal:"Positions and, with full access, the written reading.", leadChar:"Nine qualities from willpower through memory, then eight lines. No grid and no digit counts.",
+    leadHoro:"Four themes, each scored out of ten. Week, month and year open with full access.", leadBio:"Three cycles: body, feeling and mind.", leadTarot:"The card of the day belongs to this code. The weekly spread needs full access.",
+    leadAccess:"This code belongs only to this install. The app sends it to the site itself. An administrator grants ad-free full access by hand.",
+    run:"Calculate", dayCard:"Card of the day", week:"Weekly spread", send:"Send the code to the site", copy:"Copy code", copied:"Code copied",
+    site:"Site address", token:"Token", lang:"Language", name:"Label for the administrator", birth:"Birth date", time:"Time", tz:"Timezone", lat:"Latitude", lon:"Longitude",
+    here:"My place", need:"Set the site address and token on the Access tab.", needDate:"A birth date is required.", fail:"The server did not answer.", working:"Working…",
+    full:"Full access, no ads", free:"With ads", wait:"Code not sent yet",
+    ad:"Space for a notice. It goes away when an administrator grants this code full access.",
+    yest:"Yesterday", today:"Today", tom:"Tomorrow", after:"Day after", weekL:"Week", month:"Month", year:"Year",
+    asc:"Ascendant", house:"house", score:"of 10", critical:"critical day", profile:"Birth data", edit:"Edit" }
+};
+const TABS = [
+  ["natal", "M12 3l1.6 4.2L18 9l-4.4 1.8L12 15l-1.6-4.2L6 9l4.4-1.8L12 3z"],
+  ["character", "M12 12a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM5 19c1.2-2.6 3.4-3.8 7-3.8s5.8 1.2 7 3.8"],
+  ["horoscope", "M4 16c2-6 4-6 6 0s4 6 6 0"],
+  ["bio", "M4 12h3l2-5 3 10 2-5h6"],
+  ["tarot", "M8 4h8v16H8zM10 8h4"],
+  ["access", "M8 11V8a4 4 0 0 1 8 0v3M7 11h10v8H7z"]
+];
+const PERIODS = [["yesterday","yest"],["today","today"],["tomorrow","tom"],["day_after","after"],["week","weekL"],["month","month"],["year","year"]];
+const state = load();
+let tab = "natal";
+let period = "today";
+let busy = false;
+
+function load() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("astrocalc.profile") || "{}"); } catch (e) { saved = {}; }
+  if (!saved.device_code) {
+    const bytes = new Uint8Array(12);
+    crypto.getRandomValues(bytes);
+    saved.device_code = "ac" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return Object.assign({
+    baseUrl: "", token: "", lang: "ru", label: "",
+    birth_date: "1990-05-17", birth_time: "12:00", timezone: "Europe/Moscow",
+    latitude: "55.7558", longitude: "37.6173", access: null
+  }, saved);
+}
+function save() { localStorage.setItem("astrocalc.profile", JSON.stringify(state)); }
+function t(key) { return (UI[state.lang] || UI.ru)[key] || key; }
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "\u0026amp;")
+    .replace(/</g, "\u0026lt;")
+    .replace(/>/g, "\u0026gt;")
+    .replace(/"/g, "\u0026quot;");
+}
+function toast(text) {
+  const node = document.getElementById("toast");
+  node.textContent = text;
+  node.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { node.style.display = "none"; }, 1600);
+}
+function join(base, path) {
+  let root = String(base || "").trim().replace(/\/+$/, "");
+  if (!root) return "";
+  if (!/\/api\/index\.php/i.test(root)) root += "/api/index.php";
+  return root + "/v1/astrocalc/" + path;
+}
+function payload(extra) {
+  return Object.assign({
+    birth_date: state.birth_date,
+    birth_time: state.birth_time.length === 5 ? state.birth_time + ":00" : state.birth_time,
+    timezone: state.timezone || "UTC",
+    latitude: Number(state.latitude),
+    longitude: Number(state.longitude),
+    lang: state.lang,
+    device_code: state.device_code,
+    user_key: state.device_code,
+    label: state.label,
+    platform: window.AstroNative ? "android" : "web",
+    app_version: "1.4.0"
+  }, extra || {});
+}
+async function api(path, extra) {
+  const url = join(state.baseUrl, path);
+  if (!url) throw new Error(t("need"));
+  const body = JSON.stringify(payload(extra));
+  const token = state.token.trim();
+  let json, status = 0;
+  if (window.AstroNative && window.AstroNative.request) {
+    const wrap = JSON.parse(window.AstroNative.request("POST", url, token, body) || "{}");
+    if (wrap.error) throw new Error(wrap.error);
+    status = wrap.status || 0;
+    json = JSON.parse(wrap.body || "{}");
+  } else {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Joomla-Token": token },
+      body
+    });
+    status = res.status;
+    json = await res.json();
+  }
+  const data = json && Object.prototype.hasOwnProperty.call(json, "data") ? json.data : json;
+  if (!data || typeof data !== "object") throw new Error(t("fail"));
+  if (data.access) {
+    state.access = data.access;
+    save();
+    paintChrome();
+  }
+  if (data.error) throw new Error(data.error);
+  if (json && json.success === false && !data.locked) throw new Error(json.message || t("fail"));
+  if (status >= 400 && !data.locked && !data.planets && !data.categories) throw new Error(data.error || t("fail"));
+  return data;
+}
+function paintChrome() {
+  const dict = UI[state.lang] || UI.ru;
+  document.documentElement.lang = state.lang === "uk" ? "uk" : state.lang === "be" ? "be" : state.lang === "en" ? "en" : "ru";
+  document.getElementById("brand").textContent = dict.brand;
+  document.title = dict.brand;
+  const access = state.access;
+  const status = !access ? dict.wait : access.full_access ? dict.full : dict.free;
+  document.getElementById("status").textContent = status;
+  document.getElementById("codeChip").textContent = state.device_code.slice(-6);
+  document.getElementById("adLabel").textContent = state.lang === "en" ? "Notice" : "Реклама";
+  document.getElementById("adText").textContent = dict.ad;
+  document.getElementById("ad").hidden = !!(access && access.full_access);
+  const nav = document.getElementById("nav");
+  const labels = { natal: "natal", character: "character", horoscope: "horo", bio: "bio", tarot: "tarot", access: "access" };
+  nav.innerHTML = TABS.map(([id, d]) => `<button type="button" data-tab="${id}" class="${tab === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${d}"/></svg><span>${esc(dict[labels[id]] || id)}</span></button>`).join("");
+}
+function field(name, label, type, value) {
+  return `<div class="field"><label for="${name}">${esc(label)}</label><input id="${name}" name="${name}" type="${type}" value="${esc(value)}"></div>`;
+}
+function profileLine() {
+  return `<p class="muted">${esc(t("profile"))}: ${esc(state.birth_date)} · ${esc(state.birth_time)} · ${esc(state.timezone)} <button type="button" class="chip" id="gotoAccess">${esc(t("edit"))}</button></p>`;
+}
+function renderForm() {
+  document.getElementById("error").hidden = true;
+  const panels = {
+    natal: `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
+    character: `<p class="lead">${esc(t("leadChar"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
+    horoscope: `<p class="lead">${esc(t("leadHoro"))}</p>${profileLine()}<div class="seg">${PERIODS.map(([id, key]) => `<button type="button" data-period="${id}" class="${period === id ? "on" : ""}">${esc(t(key))}</button>`).join("")}</div><button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
+    bio: `<p class="lead">${esc(t("leadBio"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
+    tarot: `<p class="lead">${esc(t("leadTarot"))}</p><div class="row"><button class="btn" id="day" type="button">${esc(t("dayCard"))}</button><button class="btn ghost" id="week" type="button">${esc(t("week"))}</button></div>`,
+    access: `<p class="lead">${esc(t("leadAccess"))}</p>
+      <div class="card"><div class="code" id="fullCode">${esc(state.device_code)}</div>
+      <div class="row" style="margin-top:.8rem"><button class="btn" id="copy" type="button">${esc(t("copy"))}</button><button class="btn ghost" id="send" type="button">${esc(t("send"))}</button></div></div>
+      ${field("baseUrl", t("site"), "url", state.baseUrl)}
+      ${field("token", t("token"), "text", state.token)}
+      ${field("label", t("name"), "text", state.label)}
+      <div class="field"><label for="lang">${esc(t("lang"))}</label><select id="lang">${["ru","uk","be","en"].map(code => `<option value="${code}"${state.lang===code?" selected":""}>${code}</option>`).join("")}</select></div>
+      <h2 style="font-family:Literata,Georgia,serif;font-size:1.2rem">${esc(t("profile"))}</h2>
+      <div class="row">${field("birth_date", t("birth"), "date", state.birth_date)}${field("birth_time", t("time"), "time", state.birth_time.slice(0,5))}</div>
+      ${field("timezone", t("tz"), "text", state.timezone)}
+      <div class="row">${field("latitude", t("lat"), "text", state.latitude)}${field("longitude", t("lon"), "text", state.longitude)}</div>
+      <button class="btn ghost" id="geo" type="button">${esc(t("here"))}</button>`
+  };
+  document.getElementById("panel-" + tab).innerHTML = panels[tab];
+  document.querySelectorAll(".panel").forEach(node => node.classList.toggle("on", node.id === "panel-" + tab));
+}
+function readInputs() {
+  ["baseUrl","token","label","birth_date","birth_time","timezone","latitude","longitude"].forEach(name => {
+    const node = document.getElementById(name);
+    if (node) state[name] = node.value.trim();
+  });
+  const lang = document.getElementById("lang");
+  if (lang) state.lang = lang.value;
+  save();
+}
+function showError(message) {
+  const node = document.getElementById("error");
+  node.hidden = false;
+  node.textContent = message || t("fail");
+}
+function cards(list) {
+  return (list || []).map(item => `<article class="card"><h3>${esc(item.title || item.position_name || item.name || "")}</h3><p>${esc(item.description || item.text || "")}</p></article>`).join("");
+}
+function renderResult(data, kind) {
+  const out = document.getElementById("out");
+  if (data.locked) {
+    out.insertAdjacentHTML("afterbegin", `<div class="card lock"><h3>${esc(t("access"))}</h3><p>${esc(data.lock || "")}</p></div>`);
+  }
+  if (kind === "natal") {
+    const rows = [];
+    if (data.ascendant) rows.push(`<tr><td>${esc(t("asc"))}</td><td>${esc(data.ascendant.sign_name || "")}</td><td>${esc(data.ascendant.degree)}°</td></tr>`);
+    (data.planets || []).forEach(planet => rows.push(`<tr><td>${esc(planet.body_name || "")}</td><td>${esc(planet.sign_name || "")} · ${esc(planet.house || "")} ${esc(t("house"))}</td><td>${esc(planet.degree)}°</td></tr>`));
+    out.insertAdjacentHTML("beforeend", `<div class="card"><table>${rows.join("")}</table>${data.note ? `<p class="muted">${esc(data.note)}</p>` : ""}</div>`);
+    if (data.reading) out.insertAdjacentHTML("beforeend", `<article class="card"><p>${esc(data.reading)}</p></article>`);
+  }
+  if (kind === "character") {
+    out.insertAdjacentHTML("beforeend", cards(data.qualities));
+    out.insertAdjacentHTML("beforeend", cards(data.traits));
+  }
+  if (kind === "horoscope" && data.categories) {
+    data.categories.forEach(item => {
+      const score = Math.max(0, Math.min(10, Number(item.score) || 0));
+      out.insertAdjacentHTML("beforeend", `<article class="card"><div class="score-top"><h3>${esc(item.title || "")}</h3><strong>${score} ${esc(t("score"))}</strong></div><div class="bar"><span style="width:${score * 10}%"></span></div><p>${esc(item.text || "")}</p></article>`);
+    });
+  }
+  if (kind === "bio") {
+    if (data.summary) out.insertAdjacentHTML("beforeend", `<article class="card"><p>${esc(data.summary)}</p></article>`);
+    (data.cycles || []).forEach(cycle => {
+      const percent = Number(cycle.percent) || 0;
+      const width = Math.abs(percent) / 2;
+      const left = percent >= 0 ? 50 : 50 - width;
+      out.insertAdjacentHTML("beforeend", `<article class="card"><div class="bio-top"><h3>${esc(cycle.title || "")}</h3><strong>${percent}</strong></div><div class="bio"><i style="left:${left}%;width:${width}%"></i></div><p>${esc(cycle.description || "")}${cycle.critical ? " · " + esc(t("critical")) : ""}</p></article>`);
+    });
+  }
+  if (data.card) out.insertAdjacentHTML("beforeend", `<article class="card"><h3>${esc(data.card.name || "")}</h3><p class="muted">${esc(data.card.orientation || "")}</p><p>${esc(data.card.description || "")}</p></article>`);
+  (data.spread || []).forEach(card => out.insertAdjacentHTML("beforeend", `<article class="card"><h3>${esc(card.position_name || "")}: ${esc(card.name || "")}</h3><p class="muted">${esc(card.orientation || "")}</p><p>${esc(card.description || "")}</p></article>`));
+}
+async function run(kind) {
+  readInputs();
+  if (!state.birth_date && kind !== "tarot" && kind !== "access") { showError(t("needDate")); return; }
+  const button = document.getElementById("go") || document.getElementById("send") || document.getElementById("day");
+  if (button) { button.disabled = true; button.textContent = t("working"); }
+  document.getElementById("out").innerHTML = "";
+  document.getElementById("error").hidden = true;
+  try {
+    const path = { natal:"natal", character:"psychomatrix", horoscope:"horoscope", bio:"biorhythm", tarotday:"tarot/day", tarotweek:"tarot/week", access:"access" }[kind];
+    const extra = kind === "horoscope" ? { period } : {};
+    const data = await api(path, extra);
+    renderResult(data, kind.startsWith("tarot") ? "tarot" : kind);
+  } catch (error) {
+    showError(error && error.message ? error.message : t("fail"));
+  } finally {
+    renderForm();
+    paintChrome();
+  }
+}
+document.body.addEventListener("click", event => {
+  const tabButton = event.target.closest("[data-tab]");
+  if (tabButton) {
+    readInputs();
+    tab = tabButton.dataset.tab;
+    document.getElementById("out").innerHTML = "";
+    document.getElementById("error").hidden = true;
+    renderForm();
+    paintChrome();
+    return;
+  }
+  const periodButton = event.target.closest("[data-period]");
+  if (periodButton) { period = periodButton.dataset.period; renderForm(); return; }
+  if (event.target.id === "go") run(tab);
+  if (event.target.id === "day") run("tarotday");
+  if (event.target.id === "week") run("tarotweek");
+  if (event.target.id === "send") run("access");
+  if (event.target.id === "gotoAccess" || event.target.id === "codeChip") {
+    readInputs(); tab = "access"; document.getElementById("out").innerHTML = ""; renderForm(); paintChrome();
+  }
+  if (event.target.id === "copy") {
+    const text = state.device_code;
+    const done = () => toast(t("copied"));
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => { if (window.AstroNative) window.AstroNative.copy(text); done(); });
+    else { if (window.AstroNative) window.AstroNative.copy(text); done(); }
+  }
+  if (event.target.id === "geo" && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      state.latitude = pos.coords.latitude.toFixed(4);
+      state.longitude = pos.coords.longitude.toFixed(4);
+      save();
+      renderForm();
+    });
+  }
+});
+document.body.addEventListener("change", event => {
+  if (event.target.id === "lang") { readInputs(); renderForm(); paintChrome(); }
+  else readInputs();
+});
+renderForm();
+paintChrome();
+if (state.baseUrl) api("access").catch(() => {});
+</script>
+</body>
+</html>

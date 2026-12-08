@@ -24,13 +24,34 @@ class Astrocalc extends CMSPlugin
             'public' => false,
         ];
 
-        $router->addRoutes([
+        $public = [
+            'component' => 'com_astrocalc',
+            'format' => $formats,
+            'public' => true,
+        ];
+        $paths = [
+            'v1/astrocalc/natal',
+            'v1/astrocalc/psychomatrix',
+            'v1/astrocalc/horoscope',
+            'v1/astrocalc/biorhythm',
+            'v1/astrocalc/tarot/day',
+            'v1/astrocalc/tarot/week',
+            'v1/astrocalc/access',
+        ];
+        $routes = [
             new Route(['GET', 'POST'], 'v1/astrocalc/natal', 'astro.natal', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/psychomatrix', 'astro.psychomatrix', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/horoscope', 'astro.horoscope', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/biorhythm', 'astro.biorhythm', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/tarot/day', 'astro.tarotday', [], $private),
             new Route(['GET', 'POST'], 'v1/astrocalc/tarot/week', 'astro.tarotweek', [], $private),
-        ]);
+            new Route(['GET', 'POST'], 'v1/astrocalc/access', 'astro.access', [], $private),
+        ];
+
+        foreach ($paths as $path) {
+            $routes[] = new Route(['OPTIONS'], $path, 'astro.options', [], $public);
+        }
+
+        $router->addRoutes($routes);
     }
 }

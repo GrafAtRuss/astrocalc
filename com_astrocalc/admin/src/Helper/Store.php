@@ -41,6 +41,21 @@ class Store
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         $db->setQuery($forecast)->execute();
         $db->setQuery($tarot)->execute();
+        $devices = 'CREATE TABLE IF NOT EXISTS ' . $db->quoteName('#__astrocalc_devices') . ' (
+            ' . $db->quoteName('id') . ' int unsigned NOT NULL AUTO_INCREMENT,
+            ' . $db->quoteName('device_code') . ' varchar(64) NOT NULL,
+            ' . $db->quoteName('label') . ' varchar(190) NOT NULL DEFAULT \'\',
+            ' . $db->quoteName('platform') . ' varchar(32) NOT NULL DEFAULT \'\',
+            ' . $db->quoteName('app_version') . ' varchar(32) NOT NULL DEFAULT \'\',
+            ' . $db->quoteName('full_access') . ' tinyint NOT NULL DEFAULT 0,
+            ' . $db->quoteName('note') . ' varchar(500) NOT NULL DEFAULT \'\',
+            ' . $db->quoteName('created') . ' datetime NOT NULL,
+            ' . $db->quoteName('modified') . ' datetime NOT NULL,
+            ' . $db->quoteName('seen') . ' datetime NOT NULL,
+            PRIMARY KEY (' . $db->quoteName('id') . '),
+            UNIQUE KEY ' . $db->quoteName('astrocalc_device_code') . ' (' . $db->quoteName('device_code') . ')
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        $db->setQuery($devices)->execute();
         self::$ready = true;
     }
 
@@ -155,5 +170,138 @@ class Store
         } catch (\Throwable $e) {
             return;
         }
+    }
+
+    public static function deviceGet(string $code): ?array
+    {
+        self::ensure();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select('*')
+            ->from($db->quoteName('#__astrocalc_devices'))
+            ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
+        $row = $db->setQuery($query)->loadAssoc();
+
+        return is_array($row) ? $row : null;
+    }
+
+    public static function deviceList(): array
+    {
+        self::ensure();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select('*')
+            ->from($db->quoteName('#__astrocalc_devices'))
+            ->order($db->quoteName('seen') . ' DESC');
+        $rows = $db->setQuery($query, 0, 300)->loadAssocList();
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    public static function deviceUpsert(string $code, string $label, string $platform, string $version): array
+    {
+        self::ensure();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $now = gmdate('Y-m-d H:i:s');
+        $existing = self::deviceGet($code);
+
+        if ($existing === null) {
+            $query = $db->getQuery(true)
+                ->insert($db->quoteName('#__astrocalc_devices'))
+                ->columns([
+                    $db->quoteName('device_code'),
+                    $db->quoteName('label'),
+                    $db->quoteName('platform'),
+                    $db->quoteName('app_version'),
+                    $db->quoteName('full_access'),
+                    $db->quoteName('note'),
+                    $db->quoteName('created'),
+                    $db->quoteName('modified'),
+                    $db->quoteName('seen'),
+                ])
+                ->values(implode(',', [
+                    $db->quote($code),
+                    $db->quote($label),
+                    $db->quote($platform),
+                    $db->quote($version),
+                    '0',
+                    $db->quote(''),
+                    $db->quote($now),
+                    $db->quote($now),
+                    $db->quote($now),
+                ]));
+
+            try {
+                $db->setQuery($query)->execute();
+            } catch (\Throwable $e) {
+                $existing = self::deviceGet($code);
+            }
+        }
+
+        $existing = self::deviceGet($code);
+
+        if ($existing === null) {
+            return [];
+        }
+
+        $sets = [
+            $db->quoteName('seen') . ' = ' . $db->quote($now),
+            $db->quoteName('modified') . ' = ' . $db->quote($now),
+        ];
+
+        if ($label !== '') {
+            $sets[] = $db->quoteName('label') . ' = ' . $db->quote($label);
+        }
+
+        if ($platform !== '') {
+            $sets[] = $db->quoteName('platform') . ' = ' . $db->quote($platform);
+        }
+
+        if ($version !== '') {
+            $sets[] = $db->quoteName('app_version') . ' = ' . $db->quote($version);
+        }
+
+        $update = $db->getQuery(true)
+            ->update($db->quoteName('#__astrocalc_devices'))
+            ->set($sets)
+            ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
+        $db->setQuery($update)->execute();
+        $row = self::deviceGet($code);
+
+        return is_array($row) ? $row : [];
+    }
+
+    public static function deviceSetAccess(string $code, int $full): void
+    {
+        self::deviceUpsert($code, '', '', '');
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__astrocalc_devices'))
+            ->set($db->quoteName('full_access') . ' = ' . ($full === 1 ? 1 : 0))
+            ->set($db->quoteName('modified') . ' = ' . $db->quote(gmdate('Y-m-d H:i:s')))
+            ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
+        $db->setQuery($query)->execute();
+    }
+
+    public static function deviceSetNote(string $code, string $note): void
+    {
+        self::deviceUpsert($code, '', '', '');
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__astrocalc_devices'))
+            ->set($db->quoteName('note') . ' = ' . $db->quote($note))
+            ->set($db->quoteName('modified') . ' = ' . $db->quote(gmdate('Y-m-d H:i:s')))
+            ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
+        $db->setQuery($query)->execute();
+    }
+
+    public static function deviceDelete(string $code): void
+    {
+        self::ensure();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->delete($db->quoteName('#__astrocalc_devices'))
+            ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
+        $db->setQuery($query)->execute();
     }
 }
