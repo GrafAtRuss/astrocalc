@@ -18,7 +18,11 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -109,6 +113,49 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String geo(String query) {
+            if (query == null || query.trim().length() < 2) {
+                return "{\"places\":[]}";
+            }
+            HttpURLConnection connection = null;
+            try {
+                String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ru&q="
+                        + URLEncoder.encode(query.trim(), StandardCharsets.UTF_8.name());
+                connection = (HttpURLConnection) new URL(url).openConnection();
+                connection.setConnectTimeout(6000);
+                connection.setReadTimeout(8000);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.5.0 (https://xn----8sbgknpmsdm.xn--p1ai)");
+                int status = connection.getResponseCode();
+                if (status >= 400) {
+                    return "{\"places\":[]}";
+                }
+                JSONArray found = new JSONArray(read(connection.getInputStream()));
+                JSONArray places = new JSONArray();
+                int count = Math.min(found.length(), 5);
+                for (int i = 0; i < count; i++) {
+                    JSONObject row = found.getJSONObject(i);
+                    JSONObject place = new JSONObject();
+                    place.put("latitude", trimCoord(row.optString("lat", "")));
+                    place.put("longitude", trimCoord(row.optString("lon", "")));
+                    place.put("city", row.optString("name", query.trim()));
+                    place.put("label", row.optString("display_name", query.trim()));
+                    place.put("timezone", "");
+                    places.put(place);
+                }
+                JSONObject wrap = new JSONObject();
+                wrap.put("places", places);
+                return wrap.toString();
+            } catch (Exception error) {
+                return "{\"places\":[]}";
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        }
+
+        @JavascriptInterface
         public void openRustore() {
             runOnUiThread(() -> RuStoreAccount.open(MainActivity.this));
         }
@@ -122,6 +169,14 @@ public class MainActivity extends Activity {
                     manager.setPrimaryClip(ClipData.newPlainText("astrocalc", value));
                 }
             });
+        }
+    }
+
+    private static String trimCoord(String value) {
+        try {
+            return String.format(java.util.Locale.US, "%.4f", Double.parseDouble(value));
+        } catch (Exception error) {
+            return value == null ? "" : value;
         }
     }
 
