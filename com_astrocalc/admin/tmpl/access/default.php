@@ -72,6 +72,28 @@ $add = Route::_('index.php?option=com_astrocalc&task=access.add');
 							<?php else : ?>
 								<span class="badge bg-secondary"><?php echo Text::_('COM_ASTROCALC_ACCESS_FREE'); ?></span>
 							<?php endif; ?>
+							<?php
+                            $owned = array_filter(array_map('trim', explode(',', (string) ($row['sections'] ?? ''))));
+                            $paid = [
+                                'natal.reading' => 'COM_ASTROCALC_ACCESS_SECTION_NATAL',
+                                'horoscope.long' => 'COM_ASTROCALC_ACCESS_SECTION_HORO',
+                                'tarot.week' => 'COM_ASTROCALC_ACCESS_SECTION_TAROT',
+                                'zodiac.personal' => 'COM_ASTROCALC_ACCESS_SECTION_ZODIAC',
+                            ];
+                            ?>
+							<form action="<?php echo Route::_('index.php?option=com_astrocalc&task=access.sections'); ?>" method="post" class="mt-2">
+								<input type="hidden" name="code" value="<?php echo $this->escape($code); ?>">
+								<p class="small mb-1"><?php echo Text::_('COM_ASTROCALC_ACCESS_SECTIONS'); ?></p>
+								<?php foreach ($paid as $id => $label) : ?>
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" name="sections[]" id="sec-<?php echo $this->escape($code . $id); ?>" value="<?php echo $this->escape($id); ?>"<?php echo in_array($id, $owned, true) ? ' checked' : ''; ?>>
+										<label class="form-check-label" for="sec-<?php echo $this->escape($code . $id); ?>"><?php echo Text::_($label); ?></label>
+									</div>
+								<?php endforeach; ?>
+								<p class="small text-muted mb-2"><?php echo Text::_('COM_ASTROCALC_ACCESS_FREE_ALWAYS'); ?></p>
+								<button class="btn btn-sm btn-outline-primary" type="submit"><?php echo Text::_('COM_ASTROCALC_ACCESS_SAVE_SECTIONS'); ?></button>
+								<?php echo HTMLHelper::_('form.token'); ?>
+							</form>
 						</td>
 						<td style="min-width:16rem">
 							<form action="<?php echo Route::_('index.php?option=com_astrocalc&task=access.note'); ?>" method="post" class="d-flex gap-2">

@@ -30,6 +30,42 @@
 		</field>
 		<field name="ads_block_id" type="text" label="COM_ASTROCALC_ADS_BLOCK" />
 		<field name="ads_note" type="textarea" label="COM_ASTROCALC_ADS_NOTE" rows="3" />
+		<field name="ads_context" type="radio" label="COM_ASTROCALC_ADS_CONTEXT" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_transition" type="radio" label="COM_ASTROCALC_ADS_TRANSITION" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_natal" type="radio" label="COM_ASTROCALC_ADS_PAGE_NATAL" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_character" type="radio" label="COM_ASTROCALC_ADS_PAGE_CHARACTER" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_horoscope" type="radio" label="COM_ASTROCALC_ADS_PAGE_HOROSCOPE" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_bio" type="radio" label="COM_ASTROCALC_ADS_PAGE_BIO" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_tarot" type="radio" label="COM_ASTROCALC_ADS_PAGE_TAROT" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_zodiac" type="radio" label="COM_ASTROCALC_ADS_PAGE_ZODIAC" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		<field name="ads_page_profile" type="radio" label="COM_ASTROCALC_ADS_PAGE_PROFILE" default="0" class="btn-group btn-group-yesno">
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
 	</fieldset>
 	<fieldset name="rustore" label="COM_ASTROCALC_RUSTORE">
 		<field name="rustore_enabled" type="radio" label="COM_ASTROCALC_RS_ENABLED" default="0" class="btn-group btn-group-yesno">

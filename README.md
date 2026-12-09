@@ -1,6 +1,6 @@
-# Астрокалькулятор 1.5.0
+# Астрокалькулятор 1.6.0
 
-Административный компонент Joomla **4.3+ / 5 / 6** и плагин Web Services. Один установочный пакет: `pkg_astrocalc-1.5.0-j4-j6.zip`. Рядом — Android-приложение `astrocalc-1.5.0.apk`.
+Административный компонент Joomla **4.3+ / 5 / 6** и плагин Web Services. Один установочный пакет: `pkg_astrocalc-1.6.0-j4-j6.zip`. Рядом — Android-приложение `astrocalc-1.6.0.apk`. Приложение рисует натальный круг, карты таро и знаки зодиака. Код читается из аккаунта RuStore и на другом телефоне восстанавливает выданные разделы. Реклама в компоненте: контекстная строка и заставка при переходе, со страничным переключателем.
 
 Языки интерфейса и ответов API: русский, украинский, белорусский, английский.
 
@@ -68,10 +68,10 @@ python3 build_package.py
 python3 android/build_apk.py
 ```
 
-Архив: `dist/pkg_astrocalc-1.5.0-j4-j6.zip`.
+Архив: `dist/pkg_astrocalc-1.6.0-j4-j6.zip`.
 
 ## English
 
-Administrator component and Web Services plugin for Joomla 4.3+, 5 and 6. Install `pkg_astrocalc-1.5.0-j4-j6.zip`. Approximate natal chart with a written reading (~1°), character from willpower through memory plus the line qualities, a transit horoscope in four scored categories, biorhythms, a daily tarot card and a weekly spread. The Android app `astrocalc-1.5.0.apk` reads the RuStore account from the installed client and sends that code by itself. Full ad-free access is granted by hand on the App access page. The API lives at https://ип-ермаков.рф. Languages: `lang=ru|uk|be|en`.
+Administrator component and Web Services plugin for Joomla 4.3+, 5 and 6. Install `pkg_astrocalc-1.6.0-j4-j6.zip`. Approximate natal chart with a written reading (~1°), character from willpower through memory plus the line qualities, a transit horoscope in four scored categories, biorhythms, a daily tarot card and a weekly spread. The Android app `astrocalc-1.6.0.apk` reads the RuStore account from the installed client and sends that code by itself. Full ad-free access is granted by hand on the App access page. The API lives at https://ип-ермаков.рф. Languages: `lang=ru|uk|be|en`.
 
 There is no configuration API. Ad network fields and the sales public key never leave the administrator. The app routes are public and do not need `X-Joomla-Token`.

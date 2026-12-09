@@ -78,7 +78,31 @@ $yesNo = static function (string $name, string $value): string {
 				<div class="mb-3">
 					<label class="form-label" for="ads_note"><?php echo Text::_('COM_ASTROCALC_ADS_NOTE'); ?></label>
 					<textarea class="form-control" name="jform[ads_note]" id="ads_note" rows="3"><?php echo $this->escape($p['ads_note']); ?></textarea>
+					<p class="text-muted mb-0"><?php echo Text::_('COM_ASTROCALC_ADS_NOTE_HINT'); ?></p>
 				</div>
+				<div class="mb-3">
+					<label class="form-label"><?php echo Text::_('COM_ASTROCALC_ADS_CONTEXT'); ?></label>
+					<?php echo $yesNo('ads_context', $p['ads_context'] ?? '0'); ?>
+				</div>
+				<div class="mb-3">
+					<label class="form-label"><?php echo Text::_('COM_ASTROCALC_ADS_TRANSITION'); ?></label>
+					<?php echo $yesNo('ads_transition', $p['ads_transition'] ?? '0'); ?>
+				</div>
+				<p class="text-muted"><?php echo Text::_('COM_ASTROCALC_ADS_PAGES'); ?></p>
+				<?php foreach ([
+                    'ads_page_natal' => 'COM_ASTROCALC_ADS_PAGE_NATAL',
+                    'ads_page_character' => 'COM_ASTROCALC_ADS_PAGE_CHARACTER',
+                    'ads_page_horoscope' => 'COM_ASTROCALC_ADS_PAGE_HOROSCOPE',
+                    'ads_page_bio' => 'COM_ASTROCALC_ADS_PAGE_BIO',
+                    'ads_page_tarot' => 'COM_ASTROCALC_ADS_PAGE_TAROT',
+                    'ads_page_zodiac' => 'COM_ASTROCALC_ADS_PAGE_ZODIAC',
+                    'ads_page_profile' => 'COM_ASTROCALC_ADS_PAGE_PROFILE',
+                ] as $name => $key) : ?>
+					<div class="mb-3">
+						<label class="form-label"><?php echo Text::_($key); ?></label>
+						<?php echo $yesNo($name, $p[$name] ?? '0'); ?>
+					</div>
+				<?php endforeach; ?>
 			</fieldset>
 		</div>
 		<div class="col-lg-6">

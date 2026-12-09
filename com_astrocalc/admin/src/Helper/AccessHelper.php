@@ -6,6 +6,8 @@ defined('_JEXEC') or die;
 
 class AccessHelper
 {
+    public const PAID = ['natal.reading', 'horoscope.long', 'tarot.week', 'zodiac.personal'];
+
     private const TEXT = [
         'bad' => [
             'ru' => 'Код аккаунта RuStore: от 8 до 64 символов, латиница, цифры и знаки _ . : @ -',
@@ -61,12 +63,28 @@ class AccessHelper
             self::clip((string) ($data['app_version'] ?? ''), 32)
         );
 
-        return self::status($row);
+        return self::withPromo(self::status($row));
+    }
+
+    public static function paidList(array $raw): string
+    {
+        $picked = [];
+
+        foreach ($raw as $item) {
+            $item = strtolower(trim((string) $item));
+
+            if (in_array($item, self::PAID, true)) {
+                $picked[$item] = $item;
+            }
+        }
+
+        return implode(',', array_values($picked));
     }
 
     public static function present(array $payload, array $data, string $kind): array
     {
         $code = self::code((string) ($data['device_code'] ?? ''));
+        $payload['promo'] = ParamsHelper::promo();
 
         if ($code === '') {
             return $payload;
@@ -86,8 +104,11 @@ class AccessHelper
         }
 
         $lang = LangHelper::normalize((string) ($data['lang'] ?? ($payload['language'] ?? '')));
+        $open = static function (string $section) use ($status): bool {
+            return in_array($section, $status['sections'], true);
+        };
 
-        if ($kind === 'natal') {
+        if ($kind === 'natal' && !$open('natal.reading')) {
             unset($payload['reading'], $payload['decoding'], $payload['aspects']);
 
             if (isset($payload['ascendant']) && is_array($payload['ascendant'])) {
@@ -105,36 +126,63 @@ class AccessHelper
 
             $payload['locked'] = true;
             $payload['lock'] = self::text('natal', $lang);
+            $payload['locked_section'] = 'natal.reading';
         }
 
-        if ($kind === 'horoscope' && in_array((string) ($data['period'] ?? ''), ['week', 'month', 'year'], true)) {
+        if ($kind === 'horoscope' && in_array((string) ($data['period'] ?? ''), ['week', 'month', 'year'], true) && !$open('horoscope.long')) {
             unset($payload['horoscope'], $payload['categories'], $payload['sky']);
             $payload['locked'] = true;
             $payload['lock'] = self::text('forecast', $lang);
+            $payload['locked_section'] = 'horoscope.long';
         }
 
-        if ($kind === 'tarot_week') {
+        if ($kind === 'tarot_week' && !$open('tarot.week')) {
             unset($payload['spread']);
             $payload['locked'] = true;
             $payload['lock'] = self::text('tarot', $lang);
+            $payload['locked_section'] = 'tarot.week';
         }
 
         return $payload;
     }
 
+    private static function withPromo(array $status): array
+    {
+        $status['promo'] = ParamsHelper::promo();
+
+        return $status;
+    }
+
     private static function status(array $row): array
     {
         $full = (int) ($row['full_access'] ?? 0) === 1;
+        $sections = $full ? self::PAID : self::parseSections((string) ($row['sections'] ?? ''));
 
         return [
             'device_code' => (string) ($row['device_code'] ?? ''),
             'registered' => $row !== [],
             'full_access' => $full,
+            'sections' => $sections,
             'ads' => !$full,
             'label' => (string) ($row['label'] ?? ''),
             'created' => (string) ($row['created'] ?? ''),
             'seen' => (string) ($row['seen'] ?? ''),
         ];
+    }
+
+    private static function parseSections(string $raw): array
+    {
+        $out = [];
+
+        foreach (explode(',', $raw) as $item) {
+            $item = strtolower(trim($item));
+
+            if (in_array($item, self::PAID, true)) {
+                $out[$item] = $item;
+            }
+        }
+
+        return array_values($out);
     }
 
     private static function text(string $key, string $lang): string

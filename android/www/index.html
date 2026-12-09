@@ -143,18 +143,70 @@ td { padding: 0.45rem 0; border-bottom: 1px solid rgba(212, 180, 131, 0.16); ver
 td:last-child { text-align: right; color: var(--muted); }
 nav {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 2;
-  width: min(460px, 100%); display: grid; grid-template-columns: repeat(6, 1fr);
+  width: min(460px, 100%); display: grid; grid-template-columns: repeat(7, 1fr);
   background: rgba(10, 8, 14, 0.88); border-top: 1px solid var(--line);
   backdrop-filter: blur(16px);
-  padding: 0.3rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
+  padding: 0.3rem 0.15rem calc(0.4rem + env(safe-area-inset-bottom));
 }
 nav button {
   background: transparent; border: 0; color: var(--muted);
-  display: flex; flex-direction: column; align-items: center; gap: 0.12rem;
-  font-size: 0.62rem; min-height: 3.2rem; padding: 0.2rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.08rem;
+  font-size: 0.56rem; min-height: 3.15rem; padding: 0.15rem 0.05rem; line-height: 1.05;
 }
-nav button svg { width: 1.25rem; height: 1.25rem; }
+nav button svg { width: 1.15rem; height: 1.15rem; }
 nav button.on { color: var(--gold); }
+nav button span { max-width: 100%; text-align: center; }
+.wheel { width: min(100%, 340px); height: auto; display: block; margin: 0.2rem auto 0.6rem; }
+.wheel text { font-family: Literata, "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; fill: #efe6d4; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.6rem; font-size: 0.82rem; }
+.legend span { color: var(--gold); margin-right: 0.25rem; }
+.signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.4rem; }
+.sign {
+  border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.55rem 0.25rem; text-align: center;
+  background: rgba(10, 8, 14, 0.45);
+}
+.sign b { display: block; font-size: 1.45rem; font-weight: 400; color: var(--gold); }
+.sign strong { display: block; font-size: 0.78rem; font-weight: 600; }
+.sign small { display: block; color: var(--muted); font-size: 0.68rem; margin-top: 0.15rem; }
+.sign.on { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(212, 180, 131, 0.45), 0 0 22px rgba(212, 180, 131, 0.18); }
+.deck { display: flex; justify-content: center; gap: 0.7rem; margin: 0.4rem 0 0.9rem; }
+.back {
+  width: 4.6rem; aspect-ratio: 2 / 3.15; border-radius: 0.7rem; border: 1px solid var(--gold);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(212,180,131,0.35), transparent 46%),
+    repeating-linear-gradient(45deg, rgba(212,180,131,0.16) 0 2px, transparent 2px 7px),
+    #120e16;
+  display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.2rem;
+  transform: rotate(calc((var(--d) - 1) * 7deg));
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+}
+.tarot-row { display: flex; gap: 0.7rem; overflow-x: auto; padding: 0.2rem 0.1rem 0.7rem; }
+.tarot { flex: 0 0 9.4rem; margin: 0; }
+.tarot.solo { width: 11.5rem; flex: none; margin: 0.2rem auto 0; }
+.tarot-face {
+  aspect-ratio: 2 / 3.15; border-radius: 0.85rem; border: 1px solid var(--gold);
+  background:
+    linear-gradient(180deg, rgba(212,180,131,0.16), transparent 28%),
+    radial-gradient(circle at 50% 38%, rgba(96, 52, 128, 0.45), #120e18 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 0.45rem 0.35rem 0.55rem; box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+}
+.tarot .corner { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--gold); align-self: flex-start; }
+.tarot .corner.end { align-self: flex-end; }
+.tarot .mark { width: 4.4rem; height: 4.4rem; color: var(--gold); }
+.tarot.rev .mark { transform: rotate(180deg); }
+.tarot figcaption { margin: 0.45rem 0 0; text-align: center; font-size: 0.78rem; }
+#veil {
+  position: fixed; inset: 0; z-index: 6; background: rgba(7, 6, 13, 0.78);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+#veil[hidden] { display: none; }
+.veil-card {
+  width: min(460px, 100%); margin: 0 0.8rem calc(5.8rem + env(safe-area-inset-bottom));
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1rem;
+}
+.veil-card b { color: var(--gold); letter-spacing: 0.14em; font-size: 0.68rem; text-transform: uppercase; }
+.ad[hidden] { display: none; }
 .ad {
   margin: 0.2rem 1.15rem 0; border: 1px dashed var(--line); border-radius: 0.85rem;
   padding: 0.65rem 0.85rem; color: var(--muted); font-size: 0.8rem;
@@ -193,17 +245,25 @@ nav button.on { color: var(--gold); }
     <section class="panel" id="panel-horoscope"></section>
     <section class="panel" id="panel-bio"></section>
     <section class="panel" id="panel-tarot"></section>
+    <section class="panel" id="panel-zodiac"></section>
     <section class="panel" id="panel-profile"></section>
     <div class="alert" id="error" hidden></div>
     <div id="out"></div>
   </main>
-  <aside class="ad" id="ad"><b id="adLabel">Реклама</b><div id="adText"></div></aside>
+  <aside class="ad" id="ad" hidden><b id="adLabel">Реклама</b><div id="adText"></div></aside>
 </div>
 <nav id="nav"></nav>
+<div id="veil" hidden>
+  <div class="veil-card">
+    <b id="veilLabel">Реклама</b>
+    <p id="veilText"></p>
+    <button class="btn" id="veilClose" type="button">Дальше</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.5.0";
+const APP = "1.6.0";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
     leadNatal:"Положения планет и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
@@ -278,12 +338,234 @@ const UI = {
     openStore:"Open RuStore", loginStore:"Sign in to RuStore", sent:"This account code is already on the site. An administrator turns on full access by hand.",
     siteName:"ип-ермаков.рф" }
 };
+const EXTRA = {
+  ru: { bio:"Ритмы", zodiac:"Знаки", adLabel:"Реклама", next:"Дальше",
+    leadNatal:"Круг показывает положения планет. Письменная расшифровка открывается отдельно.",
+    leadTarot:"Карта рисуется лицом. Карта дня открыта, расклад недели — отдельно.",
+    leadZodiac:"Двенадцать знаков. Солнце подсвечено по дате рождения. Личная строка открывается отдельно.",
+    lockedZodiac:"Личная строка знака откроется, когда администратор включит этот раздел для аккаунта RuStore.",
+    sent:"Этот код — аккаунт RuStore, не телефон. На другом аппарате тот же аккаунт вернёт выданные права.",
+    webAccount:"В установленном приложении код читается из аккаунта RuStore и уходит на ип-ермаков.рф сам. Тот же аккаунт на другом телефоне возвращает выданные разделы. Здесь расчёт идёт без кода." },
+  uk: { bio:"Ритми", zodiac:"Знаки", adLabel:"Реклама", next:"Далі",
+    leadNatal:"Коло показує положення планет. Письмове розшифрування відкривається окремо.",
+    leadTarot:"Карта малюється обличчям. Карта дня відкрита, розклад тижня — окремо.",
+    leadZodiac:"Дванадцять знаків. Сонце підсвічене за датою народження. Особистий рядок відкривається окремо.",
+    lockedZodiac:"Особистий рядок знака відкриється, коли адміністратор увімкне цей розділ для облікового запису RuStore.",
+    sent:"Цей код — обліковий запис RuStore, не телефон. На іншому апараті той самий обліковий запис поверне видані права.",
+    webAccount:"У встановленому застосунку код читається з облікового запису RuStore і йде на ип-ермаков.рф сам. Той самий обліковий запис на іншому телефоні повертає видані розділи. Тут розрахунок іде без коду." },
+  be: { bio:"Рытмы", zodiac:"Знакі", adLabel:"Рэклама", next:"Далей",
+    leadNatal:"Круг паказвае палажэнні планет. Пісьмовая расшыфроўка адкрываецца асобна.",
+    leadTarot:"Карта малюецца тварам. Карта дня адкрытая, расклад тыдня — асобна.",
+    leadZodiac:"Дванаццаць знакаў. Сонца падсветленае па даце нараджэння. Асабісты радок адкрываецца асобна.",
+    lockedZodiac:"Асабісты радок знака адкрыецца, калі адміністратар уключыць гэты раздзел для ўліковага запісу RuStore.",
+    sent:"Гэты код — уліковы запіс RuStore, не тэлефон. На іншым апараце той самы ўліковы запіс верне выдадзеныя правы.",
+    webAccount:"У ўсталяванай праграме код чытаецца з уліковага запісу RuStore і сыходзіць на ип-ермаков.рф сам. Той самы ўліковы запіс на іншым тэлефоне вяртае выдадзеныя раздзелы. Тут разлік ідзе без кода." },
+  en: { bio:"Rhythms", zodiac:"Signs", adLabel:"Notice", next:"Continue",
+    leadNatal:"The wheel shows the planet positions. The written reading opens on its own.",
+    leadTarot:"The card is drawn as a face. The card of the day is open, the weekly spread is separate.",
+    leadZodiac:"Twelve signs. The Sun is marked from the birth date. The personal line opens on its own.",
+    lockedZodiac:"The personal sign line opens when an administrator turns that section on for the RuStore account.",
+    sent:"This code is the RuStore account, not the phone. The same account on another device brings the grants back.",
+    webAccount:"In the installed app the code is read from the RuStore account and sent to ип-ермаков.рф by itself. The same account on another phone brings the granted sections back. This preview calculates without a code." }
+};
+Object.keys(EXTRA).forEach(code => Object.assign(UI[code], EXTRA[code]));
+const ZODIAC = [
+  { id:"aries", glyph:"♈", from:[3,21], to:[4,19], name:{ru:"Овен",uk:"Овен",be:"Авен",en:"Aries"}, line:{ru:"Прямой ход и быстрый запал: решение приходит раньше сомнения.",uk:"Прямий хід і швидкий запал: рішення приходить раніше за сумнів.",be:"Прамы ход і хуткі запал: рашэнне прыходзіць раней за сумненне.",en:"A straight move and a quick spark: the decision comes before the doubt."} },
+  { id:"taurus", glyph:"♉", from:[4,20], to:[5,20], name:{ru:"Телец",uk:"Телець",be:"Цялец",en:"Taurus"}, line:{ru:"Держит выбранное и не любит суету вокруг своего.",uk:"Тримає вибране і не любить метушню навколо свого.",be:"Трымае абранае і не любіць мітусні вакол свайго.",en:"Holds what was chosen and dislikes fuss around it."} },
+  { id:"gemini", glyph:"♊", from:[5,21], to:[6,20], name:{ru:"Близнецы",uk:"Близнюки",be:"Блізняты",en:"Gemini"}, line:{ru:"Два взгляда сразу: слово легко, внимание прыгает дальше.",uk:"Два погляди одразу: слово легке, увага стрибає далі.",be:"Два позіркі адразу: слова лёгкае, увага скача далей.",en:"Two views at once: the word is light and attention moves on."} },
+  { id:"cancer", glyph:"♋", from:[6,21], to:[7,22], name:{ru:"Рак",uk:"Рак",be:"Рак",en:"Cancer"}, line:{ru:"Дом и свои люди важнее шума. Настроение ведёт день.",uk:"Дім і свої люди важливіші за шум. Настрій веде день.",be:"Дом і свае людзі важнейшыя за шум. Настрой вядзе дзень.",en:"Home and one's own people matter more than noise. Mood leads the day."} },
+  { id:"leo", glyph:"♌", from:[7,23], to:[8,22], name:{ru:"Лев",uk:"Лев",be:"Леў",en:"Leo"}, line:{ru:"Хочет, чтобы дело было видно, и греет тех, кого признал.",uk:"Хоче, щоб справа була видна, і гріє тих, кого визнав.",be:"Хоча, каб справа была бачная, і грэе тых, каго прызнаў.",en:"Wants the work to be seen, and warms the people who are recognised."} },
+  { id:"virgo", glyph:"♍", from:[8,23], to:[9,22], name:{ru:"Дева",uk:"Діва",be:"Дзева",en:"Virgo"}, line:{ru:"Замечает мелкий сбой и чинит его раньше, чем скажет вслух.",uk:"Помічає дрібний збій і лагодить його раніше, ніж скаже вголос.",be:"Заўважае дробны збой і ладзіць яго раней, чым скажа ўголас.",en:"Notices a small fault and mends it before saying it aloud."} },
+  { id:"libra", glyph:"♎", from:[9,23], to:[10,22], name:{ru:"Весы",uk:"Терези",be:"Шалі",en:"Libra"}, line:{ru:"Ищет ровный тон между двумя сторонами и не любит резкий край.",uk:"Шукає рівний тон між двома сторонами і не любить різкий край.",be:"Шукае роўны тон паміж двума бакамі і не любіць рэзкі край.",en:"Looks for an even tone between two sides and dislikes a sharp edge."} },
+  { id:"scorpio", glyph:"♏", from:[10,23], to:[11,21], name:{ru:"Скорпион",uk:"Скорпіон",be:"Скарпіён",en:"Scorpio"}, line:{ru:"Держит глубину при себе. Доверие редкое и надолго.",uk:"Тримає глибину при собі. Довіра рідкісна і надовго.",be:"Трымае глыбіню пры сабе. Давер рэдкі і надоўга.",en:"Keeps the depth private. Trust is rare and lasts."} },
+  { id:"sagittarius", glyph:"♐", from:[11,22], to:[12,21], name:{ru:"Стрелец",uk:"Стрілець",be:"Стралец",en:"Sagittarius"}, line:{ru:"Тянет дальше горизонта. Смысл важнее удобной клетки.",uk:"Тягне далі за обрій. Сенс важливіший за зручну клітку.",be:"Цягне далей за гарызонт. Сэнс важнейшы за зручную клетку.",en:"Pulls past the horizon. Meaning matters more than a comfortable cage."} },
+  { id:"capricorn", glyph:"♑", from:[12,22], to:[1,19], name:{ru:"Козерог",uk:"Козоріг",be:"Казярог",en:"Capricorn"}, line:{ru:"Строит шаг за шагом и считает срок, а не настроение.",uk:"Будує крок за кроком і рахує строк, а не настрій.",be:"Будуе крок за крокам і лічыць тэрмін, а не настрой.",en:"Builds step by step and counts the term, not the mood."} },
+  { id:"aquarius", glyph:"♒", from:[1,20], to:[2,18], name:{ru:"Водолей",uk:"Водолій",be:"Вадалей",en:"Aquarius"}, line:{ru:"Смотрит на общее правило сбоку и собирает своих по идее.",uk:"Дивиться на спільне правило збоку і збирає своїх за ідеєю.",be:"Глядзіць на агульнае правіла збоку і збірае сваіх па ідэі.",en:"Looks at the shared rule from the side and gathers people by an idea."} },
+  { id:"pisces", glyph:"♓", from:[2,19], to:[3,20], name:{ru:"Рыбы",uk:"Риби",be:"Рыбы",en:"Pisces"}, line:{ru:"Слышит недосказанное. Граница между своим и чужим бывает тонкой.",uk:"Чує недомовлене. Межа між своїм і чужим буває тонкою.",be:"Чуе недаказанае. Мяжа паміж сваім і чужым бывае тонкая.",en:"Hears what was left unsaid. The line between one's own and another's can be thin."} }
+];
+const GLYPH = { sun:"☉", moon:"☽", mercury:"☿", venus:"♀", mars:"♂", jupiter:"♃", saturn:"♄", uranus:"♅", neptune:"♆", pluto:"♇" };
+const BODY = {
+  sun:{ru:"Солнце",uk:"Сонце",be:"Сонца",en:"Sun"}, moon:{ru:"Луна",uk:"Місяць",be:"Месяц",en:"Moon"},
+  mercury:{ru:"Меркурий",uk:"Меркурій",be:"Меркурый",en:"Mercury"}, venus:{ru:"Венера",uk:"Венера",be:"Венера",en:"Venus"},
+  mars:{ru:"Марс",uk:"Марс",be:"Марс",en:"Mars"}, jupiter:{ru:"Юпитер",uk:"Юпітер",be:"Юпітэр",en:"Jupiter"},
+  saturn:{ru:"Сатурн",uk:"Сатурн",be:"Сатурн",en:"Saturn"}, uranus:{ru:"Уран",uk:"Уран",be:"Уран",en:"Uranus"},
+  neptune:{ru:"Нептун",uk:"Нептун",be:"Нептун",en:"Neptune"}, pluto:{ru:"Плутон",uk:"Плутон",be:"Плутон",en:"Pluto"}
+};
+function mod(value, base) { return ((value % base) + base) % base; }
+function fullAccess() { return !!(state.access && state.access.full_access); }
+function sectionOpen(id) {
+  if (!state.device_code) return true;
+  if (fullAccess()) return true;
+  const sections = state.access && state.access.sections;
+  return Array.isArray(sections) && sections.indexOf(id) !== -1;
+}
+function langName(row) { return row[state.lang] || row.ru; }
+function sunSign(date) {
+  const month = Number(String(date || "").slice(5, 7));
+  const day = Number(String(date || "").slice(8, 10));
+  if (!month || !day) return null;
+  const stamp = month * 100 + day;
+  return ZODIAC.find(sign => {
+    const from = sign.from[0] * 100 + sign.from[1];
+    const to = sign.to[0] * 100 + sign.to[1];
+    return from <= to ? stamp >= from && stamp <= to : stamp >= from || stamp <= to;
+  }) || null;
+}
+function signByLon(longitude) { return ZODIAC[Math.floor(mod(longitude, 360) / 30) % 12]; }
+function birthUtc() {
+  const time = String(state.birth_time || "12:00");
+  const clock = time.length === 5 ? time + ":00" : time;
+  const guessed = new Date(state.birth_date + "T" + clock + "Z");
+  if (Number.isNaN(guessed.getTime())) return new Date();
+  try {
+    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: state.timezone || "UTC", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const parts = {};
+    fmt.formatToParts(guessed).forEach(part => { if (part.type !== "literal") parts[part.type] = part.value; });
+    const shown = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
+    return new Date(guessed.getTime() - (shown - guessed.getTime()));
+  } catch (e) { return guessed; }
+}
+function julian(date) {
+  let year = date.getUTCFullYear();
+  let month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate() + date.getUTCHours() / 24 + date.getUTCMinutes() / 1440 + date.getUTCSeconds() / 86400;
+  if (month <= 2) { year -= 1; month += 12; }
+  const century = Math.floor(year / 100);
+  const gregorian = 2 - century + Math.floor(century / 4);
+  return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + gregorian - 1524.5;
+}
+function localChart() {
+  const utc = birthUtc();
+  const jd = julian(utc);
+  const century = (jd - 2451545) / 36525;
+  const mean = {
+    sun: 280.46646 + 36000.76983 * century, moon: 218.3165 + 481267.8813 * century,
+    mercury: 252.2509 + 149472.6746 * century, venus: 181.9798 + 58517.8157 * century,
+    mars: 355.433 + 19140.2993 * century, jupiter: 34.3515 + 3034.9057 * century,
+    saturn: 50.0774 + 1222.1138 * century, uranus: 314.055 + 428.467 * century,
+    neptune: 304.3487 + 218.4862 * century, pluto: 238.929 + 145.2078 * century
+  };
+  const planets = Object.keys(mean).map(body => ({ body: body, longitude: mod(mean[body], 360) }));
+  const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * century * century;
+  const asc = mod(gmst + Number(state.longitude || 0) + 90, 360);
+  return { planets: planets, ascendant: { longitude: asc }, local: true };
+}
+function chartForWheel() {
+  if (state.natal && Array.isArray(state.natal.planets) && state.natal.planets.length) return state.natal;
+  return localChart();
+}
+function polar(longitude, radius) {
+  const theta = Math.PI - longitude * Math.PI / 180;
+  return [160 + radius * Math.cos(theta), 160 + radius * Math.sin(theta)];
+}
+function wheelSvg(chart) {
+  let marks = "";
+  for (let index = 0; index < 12; index += 1) {
+    const outer = polar(index * 30, 148);
+    const inner = polar(index * 30, 118);
+    const glyph = polar(index * 30 + 15, 133);
+    marks += `<line x1="${outer[0].toFixed(1)}" y1="${outer[1].toFixed(1)}" x2="${inner[0].toFixed(1)}" y2="${inner[1].toFixed(1)}" stroke="#d4b483" stroke-opacity="0.55"/>`;
+    marks += `<text x="${glyph[0].toFixed(1)}" y="${glyph[1].toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="16">${ZODIAC[index].glyph}</text>`;
+  }
+  const asc = chart.ascendant ? Number(chart.ascendant.longitude) : NaN;
+  if (Number.isFinite(asc)) {
+    const start = Math.floor(mod(asc, 360) / 30) * 30;
+    for (let house = 0; house < 12; house += 1) {
+      const a = polar(start + house * 30, 28);
+      const b = polar(start + house * 30, 116);
+      marks += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#efe6d4" stroke-opacity="0.16"/>`;
+    }
+    const ac = polar(asc, 104);
+    marks += `<text x="${ac[0].toFixed(1)}" y="${ac[1].toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#d4b483">AC</text>`;
+  }
+  const planets = (chart.planets || []).map(planet => ({ key: String(planet.body || "").toLowerCase(), lon: Number(planet.longitude) })).filter(planet => GLYPH[planet.key] && Number.isFinite(planet.lon));
+  planets.sort((a, b) => a.lon - b.lon);
+  planets.forEach((planet, index) => {
+    let radius = 86;
+    if (index > 0 && mod(planet.lon - planets[index - 1].lon, 360) < 11) radius = index % 2 ? 68 : 102;
+    const point = polar(planet.lon, radius);
+    marks += `<text x="${point[0].toFixed(1)}" y="${point[1].toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="15">${GLYPH[planet.key]}</text>`;
+  });
+  return `<svg class="wheel" viewBox="0 0 320 320" role="img" aria-label="${esc(t("natal"))}"><circle cx="160" cy="160" r="148" fill="rgba(8,6,12,0.35)" stroke="#d4b483" stroke-opacity="0.75"/><circle cx="160" cy="160" r="116" fill="none" stroke="#d4b483" stroke-opacity="0.35"/><circle cx="160" cy="160" r="28" fill="none" stroke="#d4b483" stroke-opacity="0.35"/>${marks}</svg>`;
+}
+function wheelLegend(chart) {
+  const rows = (chart.planets || []).map(planet => {
+    const key = String(planet.body || "").toLowerCase();
+    const longitude = Number(planet.longitude);
+    if (!GLYPH[key] || !Number.isFinite(longitude)) return "";
+    const sign = planet.sign_name || langName(signByLon(longitude).name);
+    const degree = planet.degree != null ? planet.degree : mod(longitude, 30).toFixed(0);
+    const house = planet.house ? ` · ${esc(planet.house)} ${esc(t("house"))}` : "";
+    const label = planet.body_name || (BODY[key] ? langName(BODY[key]) : key);
+    return `<div><span>${GLYPH[key]}</span>${esc(label)} · ${esc(sign)} ${esc(degree)}°${house}</div>`;
+  }).join("");
+  const asc = chart.ascendant;
+  const ascRow = asc && Number.isFinite(Number(asc.longitude)) ? `<div><span>AC</span>${esc(t("asc"))} · ${esc(asc.sign_name || langName(signByLon(asc.longitude).name))} ${esc(asc.degree != null ? asc.degree : mod(asc.longitude, 30).toFixed(0))}°</div>` : "";
+  return `<div class="legend">${ascRow}${rows}</div>`;
+}
+function wheelBlock() {
+  const chart = chartForWheel();
+  return `<div class="card">${wheelSvg(chart)}${wheelLegend(chart)}</div>`;
+}
+function zodiacPanel() {
+  const sun = sunSign(state.birth_date);
+  const tiles = ZODIAC.map(sign => `<article class="sign${sun && sun.id === sign.id ? " on" : ""}"><b>${sign.glyph}</b><strong>${esc(langName(sign.name))}</strong><small>${sign.from[1]}.${String(sign.from[0]).padStart(2,"0")}–${sign.to[1]}.${String(sign.to[0]).padStart(2,"0")}</small></article>`).join("");
+  let note = "";
+  if (sun && sectionOpen("zodiac.personal")) note = `<article class="card"><h3>${sun.glyph} ${esc(langName(sun.name))}</h3><p>${esc(langName(sun.line))}</p></article>`;
+  else if (sun) note = `<article class="card"><h3>${sun.glyph} ${esc(langName(sun.name))}</h3><p>${esc(t("lockedZodiac"))}</p></article>`;
+  return `<p class="lead">${esc(t("leadZodiac"))}</p><div class="signs">${tiles}</div>${note}`;
+}
+function tarotCorner(id) {
+  const roman = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+  const parts = String(id || "").split("_");
+  if (parts[0] === "major") return roman[Number(parts[1])] || parts[1] || "";
+  const court = { page:"P", knight:"N", queen:"Q", king:"K" };
+  return court[parts[1]] || String(Number(parts[1]) || parts[1] || "");
+}
+function tarotMark(id) {
+  const suit = String(id || "major_00").split("_")[0];
+  if (suit === "wands") return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="30" y="6" width="4" height="52" rx="2" fill="#e7c27a"/><circle cx="32" cy="10" r="6" fill="none" stroke="#e7c27a" stroke-width="2"/></svg>`;
+  if (suit === "cups") return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 14h32v8c0 12-7 20-16 22-9-2-16-10-16-22z" fill="none" stroke="#9ec4e0" stroke-width="2"/><path d="M32 44v10M22 56h20" stroke="#9ec4e0" stroke-width="2"/></svg>`;
+  if (suit === "swords") return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6v40M24 52h16M18 18l28 28M46 18L18 46" fill="none" stroke="#e4e4ee" stroke-width="2"/></svg>`;
+  if (suit === "pentacles") return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18" fill="none" stroke="#e7c27a" stroke-width="2"/><path d="M32 16l4 12h12l-10 7 4 12-10-7-10 7 4-12-10-7h12z" fill="#e7c27a"/></svg>`;
+  return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18" fill="none" stroke="#e7c27a" stroke-width="1.4"/><path d="M32 14l3.2 10.2L46 28l-8.4 6.4L40.4 46 32 39.2 23.6 46l2.8-11.6L18 28l10.8-3.8z" fill="#e7c27a"/></svg>`;
+}
+function tarotFigure(card, solo) {
+  const corner = tarotCorner(card.id);
+  const title = card.position_name ? card.position_name : (card.name || "");
+  return `<figure class="tarot${card.reversed ? " rev" : ""}${solo ? " solo" : ""}"><div class="tarot-face"><span class="corner">${esc(corner)}</span>${tarotMark(card.id)}<span class="corner end">${esc(corner)}</span></div><figcaption>${esc(title)}</figcaption></figure>`;
+}
+function tarotBlock(card) {
+  const text = card.description ? `<p>${esc(card.description)}</p>` : "";
+  const orient = card.orientation ? `<p class="muted">${esc(card.orientation)}${card.name ? " · " + esc(card.name) : ""}</p>` : "";
+  return `<article class="card">${tarotFigure(card, true)}${orient}${text}</article>`;
+}
+function spreadBlock(list) {
+  const faces = (list || []).map(card => tarotFigure(card, false)).join("");
+  const texts = (list || []).map(card => `<p><strong>${esc(card.position_name || "")}: ${esc(card.name || "")}</strong> ${esc(card.orientation || "")}</p>${card.description ? `<p>${esc(card.description)}</p>` : ""}`).join("");
+  return `<div class="card"><div class="tarot-row">${faces}</div>${texts}</div>`;
+}
+function deckRow() {
+  return `<div class="deck" aria-hidden="true"><div class="back" style="--d:0"><span>✦</span></div><div class="back" style="--d:1"><span>☽</span></div><div class="back" style="--d:2"><span>☉</span></div></div>`;
+}
+function maybeVeil(next) {
+  if (!veilReady) return;
+  const promo = state.promo || {};
+  const pages = promo.pages || {};
+  if (!promo.transition || fullAccess() || !pages[next]) return;
+  document.getElementById("veilLabel").textContent = t("adLabel");
+  document.getElementById("veilText").textContent = promo.text || t("ad");
+  document.getElementById("veilClose").textContent = t("next");
+  document.getElementById("veil").hidden = false;
+}
+
 const TABS = [
   ["natal", "M12 3l1.5 4L18 8.5 13.5 10 12 14l-1.5-4L6 8.5 10.5 7z"],
   ["character", "M12 12a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM5 19c1.2-2.6 3.4-3.8 7-3.8s5.8 1.2 7 3.8"],
   ["horoscope", "M4 16c2-6 4-6 6 0s4 6 6 0"],
   ["bio", "M4 12h3l2-5 3 10 2-5h6"],
   ["tarot", "M8 4h8v16H8zM10 8h4"],
+  ["zodiac", "M12 3.2l1.6 4.6 4.8.3-3.8 3 1.3 4.7L12 13.4 8.1 15.8l1.3-4.7-3.8-3 4.8-.3z"],
   ["profile", "M12 8a2.6 2.6 0 1 0 0-5.2A2.6 2.6 0 0 0 12 8zM6.5 19c.8-2.8 2.7-4.2 5.5-4.2s4.7 1.4 5.5 4.2"]
 ];
 const PERIODS = [["yesterday","yest"],["today","today"],["tomorrow","tom"],["day_after","after"],["week","weekL"],["month","month"],["year","year"]];
@@ -356,6 +638,7 @@ const state = load();
 let tab = "natal";
 let period = "today";
 let booted = false;
+let veilReady = false;
 let suggestTimer = 0;
 
 function load() {
@@ -365,7 +648,7 @@ function load() {
     lang: "ru", label: "",
     birth_date: "1990-05-17", birth_time: "12:00", timezone: "Europe/Moscow",
     city: "Москва", place: "Москва", latitude: "55.7558", longitude: "37.6173",
-    device_code: "", access: null, rustore: null
+    device_code: "", access: null, rustore: null, promo: null, natal: null
   }, saved);
   if (next.device_code && !/^(vk|rs)[0-9]{6,}$/.test(next.device_code)) next.device_code = "";
   return next;
@@ -534,18 +817,42 @@ async function api(path, extra) {
     status = wrap.status || 0;
     json = JSON.parse(wrap.body || "{}");
   } else {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body,
-      signal: AbortSignal.timeout(18000)
-    });
-    status = response.status;
-    json = await response.json();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body,
+        signal: controller.signal
+      });
+      status = response.status;
+      json = await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
   }
   const data = json && Object.prototype.hasOwnProperty.call(json, "data") ? json.data : json;
   if (!data || typeof data !== "object") throw new Error(t("fail"));
-  if (data.access) { state.access = data.access; save(); paintChrome(); }
+  if (data.promo) state.promo = data.promo;
+  if (data.access) state.access = data.access;
+  else if (typeof data.full_access === "boolean") {
+    state.access = {
+      device_code: data.device_code || state.device_code,
+      full_access: data.full_access,
+      sections: Array.isArray(data.sections) ? data.sections : [],
+      ads: data.ads,
+      registered: data.registered
+    };
+  }
+  if (Array.isArray(data.planets)) {
+    state.natal = {
+      planets: data.planets.map(planet => ({ body: planet.body, body_name: planet.body_name, longitude: planet.longitude, sign_name: planet.sign_name, degree: planet.degree, house: planet.house })),
+      ascendant: data.ascendant ? { longitude: data.ascendant.longitude, sign_name: data.ascendant.sign_name, degree: data.ascendant.degree } : null
+    };
+  }
+  save();
+  paintChrome();
   if (data.error) throw new Error(data.error);
   if (json && json.success === false && !data.locked) throw new Error(json.message || t("fail"));
   if (status >= 400 && !data.locked && !data.planets && !data.categories) throw new Error(data.error || t("fail"));
@@ -565,10 +872,11 @@ function paintChrome() {
   else if (access) status = dict.free;
   else if (state.device_code) status = dict.free;
   document.getElementById("status").textContent = status;
-  document.getElementById("adLabel").textContent = state.lang === "en" ? "Notice" : "Реклама";
-  document.getElementById("adText").textContent = dict.ad;
-  document.getElementById("ad").hidden = !!(access && access.full_access);
-  const labels = { natal:"natal", character:"character", horoscope:"horo", bio:"bio", tarot:"tarot", profile:"profile" };
+  const promo = state.promo || {};
+  document.getElementById("adLabel").textContent = t("adLabel");
+  document.getElementById("adText").textContent = promo.text || dict.ad;
+  document.getElementById("ad").hidden = !(promo.context && !fullAccess());
+  const labels = { natal:"natal", character:"character", horoscope:"horo", bio:"bio", tarot:"tarot", zodiac:"zodiac", profile:"profile" };
   document.getElementById("nav").innerHTML = TABS.map(([id, d]) => `<button type="button" data-tab="${id}" class="${tab === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${d}"/></svg><span>${esc(dict[labels[id]] || id)}</span></button>`).join("");
 }
 function field(name, label, type, value) {
@@ -597,11 +905,12 @@ function rustoreCard() {
 function renderForm() {
   const langs = [["ru","Русский"],["uk","Українська"],["be","Беларуская"],["en","English"]];
   const panels = {
-    natal: `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
+    natal: `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}${wheelBlock()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
     character: `<p class="lead">${esc(t("leadChar"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
     horoscope: `<p class="lead">${esc(t("leadHoro"))}</p>${profileLine()}<div class="seg">${PERIODS.map(([id, key]) => `<button type="button" data-period="${id}" class="${period === id ? "on" : ""}">${esc(t(key))}</button>`).join("")}</div><button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
     bio: `<p class="lead">${esc(t("leadBio"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
-    tarot: `<p class="lead">${esc(t("leadTarot"))}</p><div class="row"><button class="btn" id="day" type="button">${esc(t("dayCard"))}</button><button class="btn ghost" id="week" type="button">${esc(t("week"))}</button></div>`,
+    tarot: `<p class="lead">${esc(t("leadTarot"))}</p>${deckRow()}<div class="row"><button class="btn" id="day" type="button">${esc(t("dayCard"))}</button><button class="btn ghost" id="week" type="button">${esc(t("week"))}</button></div>`,
+    zodiac: zodiacPanel(),
     profile: `<p class="lead">${esc(t("leadProfile"))}</p>
       <div class="row">${field("birth_date", t("birth"), "date", state.birth_date)}${field("birth_time", t("time"), "time", state.birth_time.slice(0,5))}</div>
       ${field("city", t("city"), "text", state.city)}
@@ -618,10 +927,13 @@ function renderForm() {
   document.querySelectorAll(".panel").forEach(node => node.classList.toggle("on", node.id === "panel-" + tab));
 }
 function readInputs() {
+  const stamp = [state.birth_date, state.birth_time, state.timezone, state.latitude, state.longitude].join("|");
   ["birth_date", "birth_time", "city", "timezone", "latitude", "longitude"].forEach(name => {
     const node = document.getElementById(name);
     if (node) state[name] = node.value.trim();
   });
+  const nextStamp = [state.birth_date, state.birth_time, state.timezone, state.latitude, state.longitude].join("|");
+  if (stamp !== nextStamp) state.natal = null;
   const lang = document.getElementById("lang");
   if (lang) state.lang = lang.value;
   save();
@@ -638,10 +950,7 @@ function renderResult(data, kind) {
   const out = document.getElementById("out");
   if (data.locked) out.insertAdjacentHTML("afterbegin", `<div class="card"><h3>${esc(t("account"))}</h3><p>${esc(data.lock || "")}</p></div>`);
   if (kind === "natal") {
-    const rows = [];
-    if (data.ascendant) rows.push(`<tr><td>${esc(t("asc"))}</td><td>${esc(data.ascendant.sign_name || "")}</td><td>${esc(data.ascendant.degree)}°</td></tr>`);
-    (data.planets || []).forEach(planet => rows.push(`<tr><td>${esc(planet.body_name || "")}</td><td>${esc(planet.sign_name || "")} · ${esc(planet.house || "")} ${esc(t("house"))}</td><td>${esc(planet.degree)}°</td></tr>`));
-    out.insertAdjacentHTML("beforeend", `<div class="card"><table>${rows.join("")}</table>${data.note ? `<p class="muted">${esc(data.note)}</p>` : ""}</div>`);
+    if (data.note) out.insertAdjacentHTML("beforeend", `<p class="muted">${esc(data.note)}</p>`);
     if (data.reading) out.insertAdjacentHTML("beforeend", `<article class="card"><p>${esc(data.reading)}</p></article>`);
   }
   if (kind === "character") {
@@ -663,8 +972,8 @@ function renderResult(data, kind) {
       out.insertAdjacentHTML("beforeend", `<article class="card"><div class="bio-top"><h3>${esc(cycle.title || "")}</h3><strong>${percent}</strong></div><div class="bio"><i style="left:${left}%;width:${width}%"></i></div><p>${esc(cycle.description || "")}${cycle.critical ? " · " + esc(t("critical")) : ""}</p></article>`);
     });
   }
-  if (data.card) out.insertAdjacentHTML("beforeend", `<article class="card"><h3>${esc(data.card.name || "")}</h3><p class="muted">${esc(data.card.orientation || "")}</p><p>${esc(data.card.description || "")}</p></article>`);
-  (data.spread || []).forEach(card => out.insertAdjacentHTML("beforeend", `<article class="card"><h3>${esc(card.position_name || "")}: ${esc(card.name || "")}</h3><p class="muted">${esc(card.orientation || "")}</p><p>${esc(card.description || "")}</p></article>`));
+  if (data.card) out.insertAdjacentHTML("beforeend", tarotBlock(data.card));
+  if (data.spread && data.spread.length) out.insertAdjacentHTML("beforeend", spreadBlock(data.spread));
 }
 function hasCoords() {
   const lat = Number(state.latitude);
@@ -763,7 +1072,9 @@ document.body.addEventListener("click", event => {
   const tabButton = event.target.closest("[data-tab]");
   if (tabButton) {
     readInputs();
-    tab = tabButton.dataset.tab;
+    const next = tabButton.dataset.tab;
+    if (next !== tab) maybeVeil(next);
+    tab = next;
     document.getElementById("out").innerHTML = "";
     document.getElementById("error").hidden = true;
     renderForm();
@@ -789,6 +1100,7 @@ document.body.addEventListener("click", event => {
     readInputs();
     geocode(state.city).then(applyPlace).catch(error => showError(error.message || t("noCity")));
   }
+  if (event.target.id === "veilClose") document.getElementById("veil").hidden = true;
   if (event.target.id === "openStore" && window.AstroNative && window.AstroNative.openRustore) window.AstroNative.openRustore();
   if (event.target.id === "copy") {
     const text = state.device_code;
@@ -832,6 +1144,7 @@ window.onRustoreResume = function () {
 paintSky();
 renderForm();
 paintChrome();
+veilReady = true;
 bindAccount().then(() => { booted = true; paintChrome(); if (tab === "profile") renderForm(); return syncAccess(); });
 </script>
 </body>

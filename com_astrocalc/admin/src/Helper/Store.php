@@ -48,6 +48,7 @@ class Store
             ' . $db->quoteName('platform') . ' varchar(32) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('app_version') . ' varchar(32) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('full_access') . ' tinyint NOT NULL DEFAULT 0,
+            ' . $db->quoteName('sections') . ' varchar(255) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('note') . ' varchar(500) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('created') . ' datetime NOT NULL,
             ' . $db->quoteName('modified') . ' datetime NOT NULL,
@@ -56,7 +57,20 @@ class Store
             UNIQUE KEY ' . $db->quoteName('astrocalc_device_code') . ' (' . $db->quoteName('device_code') . ')
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         $db->setQuery($devices)->execute();
+        self::ensureColumn('#__astrocalc_devices', 'sections', 'varchar(255) NOT NULL DEFAULT \'\'');
         self::$ready = true;
+    }
+
+    private static function ensureColumn(string $table, string $name, string $definition): void
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $columns = array_change_key_case($db->getTableColumns($table), CASE_LOWER);
+
+        if (isset($columns[strtolower($name)])) {
+            return;
+        }
+
+        $db->setQuery('ALTER TABLE ' . $db->quoteName($table) . ' ADD ' . $db->quoteName($name) . ' ' . $definition)->execute();
     }
 
     public static function personKey(array $data): string
@@ -214,6 +228,7 @@ class Store
                     $db->quoteName('platform'),
                     $db->quoteName('app_version'),
                     $db->quoteName('full_access'),
+                    $db->quoteName('sections'),
                     $db->quoteName('note'),
                     $db->quoteName('created'),
                     $db->quoteName('modified'),
@@ -225,6 +240,7 @@ class Store
                     $db->quote($platform),
                     $db->quote($version),
                     '0',
+                    $db->quote(''),
                     $db->quote(''),
                     $db->quote($now),
                     $db->quote($now),
@@ -290,6 +306,18 @@ class Store
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__astrocalc_devices'))
             ->set($db->quoteName('note') . ' = ' . $db->quote($note))
+            ->set($db->quoteName('modified') . ' = ' . $db->quote(gmdate('Y-m-d H:i:s')))
+            ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
+        $db->setQuery($query)->execute();
+    }
+
+    public static function deviceSetSections(string $code, string $sections): void
+    {
+        self::deviceUpsert($code, '', '', '');
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__astrocalc_devices'))
+            ->set($db->quoteName('sections') . ' = ' . $db->quote($sections))
             ->set($db->quoteName('modified') . ' = ' . $db->quote(gmdate('Y-m-d H:i:s')))
             ->where($db->quoteName('device_code') . ' = ' . $db->quote($code));
         $db->setQuery($query)->execute();

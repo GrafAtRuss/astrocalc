@@ -74,6 +74,25 @@ class AccessController extends BaseController
         $this->back();
     }
 
+    public function sections()
+    {
+        $this->checkToken();
+        $this->checkManage();
+        $code = AccessHelper::code((string) $this->input->post->getString('code', ''));
+
+        if ($code === '') {
+            $this->app->enqueueMessage(Text::_('COM_ASTROCALC_ACCESS_BAD'), 'warning');
+            $this->back();
+
+            return;
+        }
+
+        $raw = $this->input->post->get('sections', [], 'array');
+        Store::deviceSetSections($code, AccessHelper::paidList(is_array($raw) ? $raw : []));
+        $this->app->enqueueMessage(Text::_('COM_ASTROCALC_ACCESS_SECTIONS_SAVED'));
+        $this->back();
+    }
+
     public function remove()
     {
         $this->checkToken();

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 SDK = Path(os.environ.get("ANDROID_HOME", "/tmp/android-sdk"))
 BT = SDK / "build-tools" / "34.0.0"
 JAR = SDK / "platforms" / "android-34" / "android.jar"
-OUT = ROOT.parent / "dist" / "astrocalc-1.5.0.apk"
+OUT = ROOT.parent / "dist" / "astrocalc-1.6.0.apk"
 KEY = ROOT / "astrocalc.keystore"
 
 

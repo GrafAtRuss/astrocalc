@@ -10,7 +10,7 @@ use Joomla\Database\DatabaseInterface;
 
 class ParamsHelper
 {
-    public const VERSION = '1.5.0';
+    public const VERSION = '1.6.0';
 
     public const KEYS = [
         'default_lang',
@@ -20,6 +20,15 @@ class ParamsHelper
         'ads_network',
         'ads_block_id',
         'ads_note',
+        'ads_context',
+        'ads_transition',
+        'ads_page_natal',
+        'ads_page_character',
+        'ads_page_horoscope',
+        'ads_page_bio',
+        'ads_page_tarot',
+        'ads_page_zodiac',
+        'ads_page_profile',
         'rustore_enabled',
         'rustore_app_id',
         'rustore_package',
@@ -58,6 +67,15 @@ class ParamsHelper
             'ads_network' => 'none',
             'ads_block_id' => '',
             'ads_note' => '',
+            'ads_context' => '0',
+            'ads_transition' => '0',
+            'ads_page_natal' => '0',
+            'ads_page_character' => '0',
+            'ads_page_horoscope' => '0',
+            'ads_page_bio' => '0',
+            'ads_page_tarot' => '0',
+            'ads_page_zodiac' => '0',
+            'ads_page_profile' => '0',
             'rustore_enabled' => '0',
             'rustore_app_id' => '',
             'rustore_package' => 'ru.ermakov.astrocalc',
@@ -71,7 +89,20 @@ class ParamsHelper
     public static function save(array $input): void
     {
         $current = self::all();
-        $flags = ['ads_enabled', 'rustore_enabled', 'use_approximation'];
+        $flags = [
+            'ads_enabled',
+            'ads_context',
+            'ads_transition',
+            'ads_page_natal',
+            'ads_page_character',
+            'ads_page_horoscope',
+            'ads_page_bio',
+            'ads_page_tarot',
+            'ads_page_zodiac',
+            'ads_page_profile',
+            'rustore_enabled',
+            'use_approximation',
+        ];
 
         foreach (self::KEYS as $key) {
             if (in_array($key, $flags, true)) {
@@ -139,6 +170,27 @@ class ParamsHelper
         }
 
         return $items;
+    }
+
+    public static function promo(): array
+    {
+        $data = self::all();
+        $on = ($data['ads_enabled'] ?? '0') === '1';
+        $pages = [];
+
+        foreach (['natal', 'character', 'horoscope', 'bio', 'tarot', 'zodiac', 'profile'] as $page) {
+            $pages[$page] = $on && ($data['ads_page_' . $page] ?? '0') === '1';
+        }
+
+        $note = trim(strip_tags((string) ($data['ads_note'] ?? '')));
+        $note = function_exists('mb_substr') ? mb_substr($note, 0, 280) : substr($note, 0, 280);
+
+        return [
+            'context' => $on && ($data['ads_context'] ?? '0') === '1',
+            'text' => $note,
+            'transition' => $on && ($data['ads_transition'] ?? '0') === '1',
+            'pages' => $pages,
+        ];
     }
 
     public static function publicConfig(string $lang): array
