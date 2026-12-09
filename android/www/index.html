@@ -263,7 +263,7 @@ nav button span { max-width: 100%; text-align: center; }
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.6.0";
+const APP = "1.6.1";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
     leadNatal:"Положения планет и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
@@ -281,6 +281,8 @@ const UI = {
     needStore:"На телефоне нужен клиент RuStore. Код берётся из вошедшего аккаунта, отдельные поля не нужны.",
     needLogin:"Войдите в RuStore. После возвращения код запишется сам.",
     storeWait:"RuStore установлен, но аккаунт ещё не прочитан.",
+    unverified:"RuStore клиент на месте, но аккаунт не отдаёт. Пакет ru.ermakov.astrocalc должен пройти модерацию в консоли, и подпись этой сборки должна совпасть с загруженной. Публиковать не обязательно. Вход в аккаунт тут ни при чём. Отпечаток SHA-256:",
+    retry:"Проверить снова",
     openStore:"Открыть RuStore", loginStore:"Войти в RuStore", sent:"Код этого аккаунта уже отправлен на сайт. Администратор включает полный доступ вручную.",
     siteName:"ип-ермаков.рф" },
   uk: { brand:"Астрокалькулятор", kicker:"небо · карта · шлях", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Біоритми", tarot:"Таро", profile:"Профіль",
@@ -299,6 +301,8 @@ const UI = {
     needStore:"На телефоні потрібен клієнт RuStore. Код береться з увійшовшого облікового запису, окремі поля не потрібні.",
     needLogin:"Увійдіть у RuStore. Після повернення код запишеться сам.",
     storeWait:"RuStore встановлено, але обліковий запис ще не прочитано.",
+    unverified:"Клієнт RuStore на місці, але обліковий запис не віддає. Пакет ru.ermakov.astrocalc має пройти модерацію в консолі, і підпис цієї збірки має збігтися із завантаженою. Публікувати не обов’язково. Вхід в обліковий запис тут ні до чого. Відбиток SHA-256:",
+    retry:"Перевірити знову",
     openStore:"Відкрити RuStore", loginStore:"Увійти в RuStore", sent:"Код цього облікового запису вже надіслано на сайт. Адміністратор вмикає повний доступ вручну.",
     siteName:"ип-ермаков.рф" },
   be: { brand:"Астракалькулятар", kicker:"неба · карта · шлях", natal:"Натал", character:"Характар", horo:"Гараскоп", bio:"Біярытмы", tarot:"Таро", profile:"Профіль",
@@ -317,6 +321,8 @@ const UI = {
     needStore:"На тэлефоне патрэбны кліент RuStore. Код бярэцца з увайшоўшага ўліковага запісу, асобныя палі не патрэбныя.",
     needLogin:"Увайдзіце ў RuStore. Пасля вяртання код запішацца сам.",
     storeWait:"RuStore усталяваны, але ўліковы запіс яшчэ не прачытаны.",
+    unverified:"Кліент RuStore на месцы, але ўліковы запіс не аддае. Пакет ru.ermakov.astrocalc мусіць прайсці мадэрацыю ў кансолі, і подпіс гэтай зборкі мусіць супасці з загружанай. Публікаваць не абавязкова. Уваход у запіс тут ні пры чым. Адбітак SHA-256:",
+    retry:"Праверыць зноў",
     openStore:"Адкрыць RuStore", loginStore:"Увайсці ў RuStore", sent:"Код гэтага ўліковага запісу ўжо адпраўлены на сайт. Адміністратар уключае поўны доступ уручную.",
     siteName:"ип-ермаков.рф" },
   en: { brand:"Astro Calculator", kicker:"sky · chart · path", natal:"Natal", character:"Character", horo:"Horoscope", bio:"Biorhythm", tarot:"Tarot", profile:"Profile",
@@ -335,6 +341,8 @@ const UI = {
     needStore:"The phone needs the RuStore client. The code comes from the signed-in account. There are no extra fields.",
     needLogin:"Sign in to RuStore. The code is saved by itself when you come back.",
     storeWait:"RuStore is installed, but the account has not been read yet.",
+    unverified:"The RuStore client is here, but it will not give the account. The package ru.ermakov.astrocalc must pass moderation in the console, and this build’s signature must match the uploaded one. Publishing is not required. Signing in does not fix this. SHA-256 fingerprint:",
+    retry:"Check again",
     openStore:"Open RuStore", loginStore:"Sign in to RuStore", sent:"This account code is already on the site. An administrator turns on full access by hand.",
     siteName:"ип-ермаков.рф" }
 };
@@ -898,6 +906,10 @@ function rustoreCard() {
     return `<div class="card"><h3>${esc(t("account"))}</h3><p>${esc(t("needStore"))}</p><button class="btn" id="openStore" type="button">${esc(t("openStore"))}</button></div>`;
   }
   if (!info.code) {
+    if (info.reason === "unverified") {
+      const print = info.fingerprint ? `<p class="code">${esc(info.fingerprint)}</p>` : "";
+      return `<div class="card"><h3>${esc(t("account"))}</h3><p>${esc(t("unverified"))}</p>${print}<button class="btn" id="retryAccount" type="button">${esc(t("retry"))}</button></div>`;
+    }
     return `<div class="card"><h3>${esc(t("account"))}</h3><p>${esc(info.error ? t("storeWait") : t("needLogin"))}</p>${info.error ? `<p class="muted">${esc(info.error)}</p>` : ""}<button class="btn" id="openStore" type="button">${esc(t("loginStore"))}</button></div>`;
   }
   return `<div class="card"><h3>${esc(t("account"))}</h3><div class="code">${esc(state.device_code)}</div><p>${esc(t("sent"))}</p><button class="btn ghost" id="copy" type="button">${esc(t("copy"))}</button></div>`;
@@ -1102,6 +1114,7 @@ document.body.addEventListener("click", event => {
   }
   if (event.target.id === "veilClose") document.getElementById("veil").hidden = true;
   if (event.target.id === "openStore" && window.AstroNative && window.AstroNative.openRustore) window.AstroNative.openRustore();
+  if (event.target.id === "retryAccount") bindAccount().then(() => { renderForm(); paintChrome(); return syncAccess(); });
   if (event.target.id === "copy") {
     const text = state.device_code;
     const done = () => toast(t("copied"));

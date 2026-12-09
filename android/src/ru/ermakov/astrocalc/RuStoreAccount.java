@@ -7,13 +7,17 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.Signature;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import java.security.MessageDigest;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -126,14 +130,15 @@ public final class RuStoreAccount {
     private static void ask(Context context, IBinder service, AtomicReference<String> payload, CountDownLatch ready) {
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
+        String fingerprint = fingerprint(context);
         try {
             data.writeInterfaceToken(PROVIDER);
             data.writeString(context.getPackageName());
-            data.writeStrongBinder(new ProfileCallback(payload, ready));
+            data.writeStrongBinder(new ProfileCallback(payload, ready, fingerprint));
             service.transact(1, data, reply, 0);
             reply.readException();
         } catch (Exception error) {
-            payload.set(error(true, error.getMessage() == null ? "transact" : error.getMessage()));
+            payload.set(error(true, error.getMessage() == null ? "transact" : error.getMessage(), "", fingerprint));
             ready.countDown();
         } finally {
             reply.recycle();
@@ -179,7 +184,13 @@ public final class RuStoreAccount {
     }
 
     private static String error(boolean installed, String message) {
-        return "{\"installed\":" + installed + ",\"authorized\":false,\"code\":\"\",\"error\":" + json(message) + "}";
+        return error(installed, message, "", "");
+    }
+
+    private static String error(boolean installed, String message, String reason, String fingerprint) {
+        return "{\"installed\":" + installed + ",\"authorized\":false,\"code\":\"\",\"reason\":" + json(reason)
+                + ",\"fingerprint\":" + json(fingerprint)
+                + ",\"error\":" + json(message) + "}";
     }
 
     private static String json(String value) {
@@ -211,13 +222,40 @@ public final class RuStoreAccount {
         return builder.toString();
     }
 
+    private static String fingerprint(Context context) {
+        try {
+            PackageManager manager = context.getPackageManager();
+            Signature signature;
+            if (Build.VERSION.SDK_INT >= 28) {
+                PackageInfo info = manager.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+                signature = info.signingInfo.getApkContentsSigners()[0];
+            } else {
+                PackageInfo info = manager.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES);
+                signature = info.signatures[0];
+            }
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(signature.toByteArray());
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < hash.length; i++) {
+                if (i > 0) {
+                    builder.append(':');
+                }
+                builder.append(String.format(Locale.US, "%02X", hash[i] & 0xff));
+            }
+            return builder.toString();
+        } catch (Exception error) {
+            return "";
+        }
+    }
+
     private static final class ProfileCallback extends android.os.Binder {
         private final AtomicReference<String> payload;
         private final CountDownLatch ready;
+        private final String fingerprint;
 
-        ProfileCallback(AtomicReference<String> payload, CountDownLatch ready) {
+        ProfileCallback(AtomicReference<String> payload, CountDownLatch ready, String fingerprint) {
             this.payload = payload;
             this.ready = ready;
+            this.fingerprint = fingerprint;
             attachInterface(null, CALLBACK);
         }
 
@@ -245,10 +283,18 @@ public final class RuStoreAccount {
             if (code == 2) {
                 int errorCode = data.readInt();
                 String message = data.readString();
-                String text = errorCode == 1001
-                        ? "Войдите в аккаунт RuStore."
-                        : (message == null || message.isEmpty() ? "RuStore: " + errorCode : message);
-                payload.set(error(true, text));
+                String raw = message == null ? "" : message;
+                String lower = raw.toLowerCase(Locale.US);
+                String reason = "";
+                String text = raw.isEmpty() ? "RuStore: " + errorCode : raw;
+                if (errorCode == 1001) {
+                    reason = "login";
+                    text = "Войдите в аккаунт RuStore.";
+                } else if (lower.contains("verif") || lower.contains("signature")) {
+                    reason = "unverified";
+                    text = "RuStore не отдаёт аккаунт: приложение не прошло модерацию или подпись APK не совпадает с версией в консоли.";
+                }
+                payload.set(error(true, text, reason, fingerprint));
                 ready.countDown();
                 reply.writeNoException();
                 return true;
