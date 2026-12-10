@@ -33,7 +33,7 @@ class ForecastHelper
         $storeKey = sha1('sign|' . $sign['key']);
         $stored = Store::forecastGet($storeKey, $lang, $window['key']);
 
-        if (is_array($stored) && (int) ($stored['version'] ?? 0) >= 3 && ($stored['sign'] ?? '') === $sign['key'] && !empty($stored['categories'])) {
+        if (is_array($stored) && (int) ($stored['version'] ?? 0) >= 4 && ($stored['sign'] ?? '') === $sign['key'] && !empty($stored['categories'])) {
             $stored['period'] = $period;
             $stored['period_name'] = Texts::line('period_' . $period, $lang);
             $stored['from_database'] = true;
@@ -43,7 +43,7 @@ class ForecastHelper
 
         $sky = self::collect($window, self::signChart($sign['key']));
         $categories = self::categories($window, $sky, $sign['birth'], $lang);
-        $voice = trim($sign['name'] . '. ' . $sign['line']);
+        $voice = trim($sign['name'] . '. ' . self::signForecast($sign['key'], $lang));
 
         foreach ($categories as &$category) {
             if (($category['key'] ?? '') === 'general' && $voice !== '') {
@@ -59,7 +59,7 @@ class ForecastHelper
         }
 
         $payload = [
-            'version' => 3,
+            'version' => 4,
             'birth_date' => $data['birth_date'],
             'language' => $lang,
             'sign' => $sign['key'],
@@ -545,6 +545,27 @@ class ForecastHelper
             'line' => self::signLine($asked, $lang),
             'birth' => self::SIGN_DAY[$asked],
         ];
+    }
+
+    private static function signForecast(string $sign, string $lang): string
+    {
+        $lines = [
+            'aries' => ['ru' => 'У Овна день берётся с разгона: решение приходит раньше совета, а чужой темп только путает.', 'uk' => 'В Овна день береться з розгону: рішення приходить раніше за пораду, а чужий темп лише плутає.', 'be' => 'У Авена дзень бярэцца з разгону: рашэнне прыходзіць раней за параду, а чужы тэмп толькі блытае.', 'en' => 'Aries takes the day at a run: the decision comes before the advice, and someone else’s pace only confuses it.'],
+            'taurus' => ['ru' => 'Тельцу полезно не трогать то, что уже стоит крепко. Новая суета дешевле отказа.', 'uk' => 'Тельцю корисно не чіпати те, що вже стоїть міцно. Нова метушня дешевша за відмову.', 'be' => 'Цяльцу карысна не чапаць тое, што ўжо стаіць моцна. Новая мітуснё таннейшая за адмову.', 'en' => 'Taurus does better not to move what already stands firm. Fresh fuss costs less than a refusal.'],
+            'gemini' => ['ru' => 'Близнецам хватает одного ясного разговора. Второе мнение можно оставить на потом.', 'uk' => 'Близнюкам вистачає однієї ясної розмови. Другу думку можна лишити на потім.', 'be' => 'Блізнятам хапае адной яснай размовы. Другую думку можна пакінуць на потым.', 'en' => 'Gemini needs one clear conversation. The second opinion can wait.'],
+            'cancer' => ['ru' => 'Раку важнее свои люди, чем общий шум. Настроение сегодня ведёт вернее расписания.', 'uk' => 'Раку важливіші свої люди, ніж загальний шум. Настрій сьогодні веде певніше за розклад.', 'be' => 'Раку важнейшыя свае людзі, чым агульны шум. Настрой сёння вядзе пэўней за расклад.', 'en' => 'Cancer’s own people matter more than the general noise. Mood leads more surely than a timetable.'],
+            'leo' => ['ru' => 'Льву нужно, чтобы дело было видно. Тёплый жест к своим сильнее громкой сцены.', 'uk' => 'Леву треба, щоб справа була видна. Теплий жест до своїх сильніший за гучну сцену.', 'be' => 'Ільву трэба, каб справа была бачная. Цёплы жэст да сваіх мацнейшы за гучную сцэну.', 'en' => 'Leo needs the work to be seen. A warm gesture to one’s own is stronger than a loud scene.'],
+            'virgo' => ['ru' => 'Дева ловит мелкий сбой раньше других. Починить одно — и день становится ровным.', 'uk' => 'Діва ловить дрібний збій раніше за інших. Полагодити одне — і день стає рівним.', 'be' => 'Дзева ловіць дробны збой раней за іншых. Паправіць адно — і дзень становіцца роўным.', 'en' => 'Virgo catches a small fault before the others. Mend one thing and the day levels out.'],
+            'libra' => ['ru' => 'Весам нужен ровный тон между двумя сторонами. Резкий край сегодня только портит договор.', 'uk' => 'Терезам потрібен рівний тон між двома сторонами. Різкий край сьогодні лише псує домовленість.', 'be' => 'Шалям патрэбны роўны тон паміж двума бакамі. Рэзкі край сёння толькі псуе дамову.', 'en' => 'Libra needs an even tone between two sides. A sharp edge only spoils the agreement.'],
+            'scorpio' => ['ru' => 'Скорпион держит глубину при себе. Доверие, которое уже есть, сегодня ценнее новой тайны.', 'uk' => 'Скорпіон тримає глибину при собі. Довіра, яка вже є, сьогодні цінніша за нову таємницю.', 'be' => 'Скарпіён трымае глыбіню пры сабе. Давер, які ўжо ёсць, сёння каштоўнейшы за новую тайну.', 'en' => 'Scorpio keeps the depth private. Trust that is already there is worth more than a new secret.'],
+            'sagittarius' => ['ru' => 'Стрельца тянет дальше привычной клетки. Смысл сегодня важнее удобного короткого ответа.', 'uk' => 'Стрільця тягне далі за звичну клітку. Сенс сьогодні важливіший за зручну коротку відповідь.', 'be' => 'Стральца цягне далей за звыклую клетку. Сэнс сёння важнейшы за зручны кароткі адказ.', 'en' => 'Sagittarius is pulled past the usual cage. Meaning matters more than a comfortable short answer.'],
+            'capricorn' => ['ru' => 'Козерог считает срок, а не настроение. Один законченный шаг стоит трёх обещаний.', 'uk' => 'Козоріг рахує строк, а не настрій. Один закінчений крок вартий трьох обіцянок.', 'be' => 'Казярог лічыць тэрмін, а не настрой. Адзін скончаны крок варты трох абяцанняў.', 'en' => 'Capricorn counts the term, not the mood. One finished step is worth three promises.'],
+            'aquarius' => ['ru' => 'Водолей смотрит на общее правило сбоку. Свои сегодня собираются по идее, не по привычке.', 'uk' => 'Водолій дивиться на спільне правило збоку. Свої сьогодні збираються за ідеєю, не за звичкою.', 'be' => 'Вадалей глядзіць на агульнае правіла збоку. Свае сёння збіраюцца па ідэі, не па звычцы.', 'en' => 'Aquarius looks at the shared rule from the side. One’s own people gather by an idea, not by habit.'],
+            'pisces' => ['ru' => 'Рыбы слышат недосказанное. Границу между своим и чужим сегодня лучше провести вслух.', 'uk' => 'Риби чують недомовлене. Межу між своїм і чужим сьогодні краще провести вголос.', 'be' => 'Рыбы чуюць недаказанае. Мяжу паміж сваім і чужым сёння лепей правесці ўголас.', 'en' => 'Pisces hears what was left unsaid. The line between one’s own and another’s is better said aloud.'],
+        ];
+        $row = $lines[$sign] ?? [];
+
+        return (string) ($row[$lang] ?? $row['ru'] ?? '');
     }
 
     private static function signChart(string $sign): array

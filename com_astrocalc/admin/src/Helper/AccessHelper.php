@@ -8,20 +8,12 @@ class AccessHelper
 {
     public const PAID = [
         'natal.reading',
-        'natal.asc',
-        'natal.sun',
-        'natal.moon',
-        'natal.mercury',
-        'natal.venus',
-        'natal.mars',
-        'natal.jupiter',
-        'natal.saturn',
-        'natal.uranus',
-        'natal.neptune',
-        'natal.pluto',
+        'natal.general',
+        'natal.love',
+        'natal.work',
         'natal.health',
+        'natal.background',
         'natal.links',
-        'natal.houses',
         'natal.wheel',
         'character.cells',
         'character.lines',
@@ -40,19 +32,11 @@ class AccessHelper
     public const GATE_DEFAULT = [
         'natal.wheel' => '0',
         'natal.reading' => '1',
-        'natal.asc' => '1',
-        'natal.sun' => '1',
-        'natal.moon' => '1',
-        'natal.mercury' => '1',
-        'natal.venus' => '1',
-        'natal.mars' => '1',
-        'natal.jupiter' => '1',
-        'natal.saturn' => '1',
-        'natal.uranus' => '1',
-        'natal.neptune' => '1',
-        'natal.pluto' => '1',
-        'natal.houses' => '1',
+        'natal.general' => '1',
+        'natal.love' => '1',
+        'natal.work' => '1',
         'natal.health' => '1',
+        'natal.background' => '1',
         'natal.links' => '1',
         'character.cells' => '0',
         'character.lines' => '0',
@@ -212,19 +196,11 @@ class AccessHelper
             'COM_ASTROCALC_ACCESS_GROUP_NATAL' => [
                 'natal.wheel' => 'COM_ASTROCALC_ACCESS_SECTION_WHEEL',
                 'natal.reading' => 'COM_ASTROCALC_ACCESS_SECTION_NATAL',
-                'natal.asc' => 'COM_ASTROCALC_ACCESS_SECTION_ASC',
-                'natal.sun' => 'COM_ASTROCALC_ACCESS_SECTION_SUN',
-                'natal.moon' => 'COM_ASTROCALC_ACCESS_SECTION_MOON',
-                'natal.mercury' => 'COM_ASTROCALC_ACCESS_SECTION_MERCURY',
-                'natal.venus' => 'COM_ASTROCALC_ACCESS_SECTION_VENUS',
-                'natal.mars' => 'COM_ASTROCALC_ACCESS_SECTION_MARS',
-                'natal.jupiter' => 'COM_ASTROCALC_ACCESS_SECTION_JUPITER',
-                'natal.saturn' => 'COM_ASTROCALC_ACCESS_SECTION_SATURN',
-                'natal.uranus' => 'COM_ASTROCALC_ACCESS_SECTION_URANUS',
-                'natal.neptune' => 'COM_ASTROCALC_ACCESS_SECTION_NEPTUNE',
-                'natal.pluto' => 'COM_ASTROCALC_ACCESS_SECTION_PLUTO',
-                'natal.houses' => 'COM_ASTROCALC_ACCESS_SECTION_HOUSES',
+                'natal.general' => 'COM_ASTROCALC_ACCESS_SECTION_GENERAL',
+                'natal.love' => 'COM_ASTROCALC_ACCESS_SECTION_LOVE',
+                'natal.work' => 'COM_ASTROCALC_ACCESS_SECTION_WORK',
                 'natal.health' => 'COM_ASTROCALC_ACCESS_SECTION_HEALTH',
+                'natal.background' => 'COM_ASTROCALC_ACCESS_SECTION_BACKGROUND',
                 'natal.links' => 'COM_ASTROCALC_ACCESS_SECTION_LINKS',
             ],
             'COM_ASTROCALC_ACCESS_GROUP_CHAR' => [
@@ -297,13 +273,13 @@ class AccessHelper
                 unset($item);
             }
 
-            if (isset($payload['ascendant']) && is_array($payload['ascendant']) && !$allowed('asc')) {
+            if (isset($payload['ascendant']) && is_array($payload['ascendant']) && !$allowed('general')) {
                 unset($payload['ascendant']['description']);
             }
 
             if (isset($payload['planets']) && is_array($payload['planets'])) {
                 foreach ($payload['planets'] as &$planet) {
-                    if (is_array($planet) && !$allowed(strtolower((string) ($planet['body'] ?? '')))) {
+                    if (is_array($planet) && !$allowed(self::natalTheme(strtolower((string) ($planet['body'] ?? ''))))) {
                         unset($planet['description']);
                     }
                 }
@@ -494,6 +470,27 @@ class AccessHelper
         }
 
         return array_values($out);
+    }
+
+    private static function natalTheme(string $key): string
+    {
+        if (in_array($key, ['asc', 'sun', 'moon'], true)) {
+            return 'general';
+        }
+
+        if (in_array($key, ['venus', 'mars'], true)) {
+            return 'love';
+        }
+
+        if (in_array($key, ['mercury', 'jupiter', 'saturn'], true)) {
+            return 'work';
+        }
+
+        if (in_array($key, ['uranus', 'neptune', 'pluto'], true)) {
+            return 'background';
+        }
+
+        return $key;
     }
 
     private static function text(string $key, string $lang): string

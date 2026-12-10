@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build pkg_astrocalc-1.7.0-j4-j6.zip."""
+"""Build pkg_astrocalc-1.7.1-j4-j6.zip."""
 
 from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "1.7.0"
+VERSION = "1.7.1"
 DIST = ROOT / "dist"
 SKIP = {".DS_Store"}
 
