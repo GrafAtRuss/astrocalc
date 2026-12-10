@@ -26,7 +26,8 @@
   font-family: Manrope, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { min-height: 100%; }
 body:before {
   content: "";
   position: fixed; inset: -18%;
@@ -53,9 +54,8 @@ button { cursor: pointer; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .app {
   position: relative; z-index: 1;
-  width: min(460px, 100%); height: 100%; height: 100dvh; max-height: 100%; margin: 0 auto;
-  display: flex; flex-direction: column; overflow: hidden;
-  padding-bottom: calc(3.15rem + env(safe-area-inset-bottom));
+  width: min(460px, 100%); min-height: 100%; margin: 0 auto;
+  padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
 }
 header {
   display: flex; align-items: center; justify-content: space-between; gap: 0.55rem;
@@ -85,11 +85,10 @@ header h1 { margin: 0; font-family: Literata, Georgia, serif; font-size: 1.05rem
   background: var(--bg); opacity: 0.9;
 }
 @keyframes glow { 50% { box-shadow: 0 0 34px rgba(212, 180, 131, 0.7); } }
-main { padding: 0.15rem 0.75rem 0.15rem; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.lead { color: var(--muted); margin: 0 0 0.35rem; line-height: 1.35; font-size: 0.86rem; }
-.panel { display: none; min-height: 0; }
-.panel.on { display: block; flex: 1; min-height: 0; overflow: auto; animation: rise 0.45s ease both; }
-#panel-natal.on { display: flex; flex-direction: column; overflow: hidden; }
+main { padding: 0.35rem 0.85rem 1.1rem; }
+.lead { color: var(--muted); margin: 0 0 0.7rem; line-height: 1.45; font-size: 0.9rem; }
+.panel { display: none; }
+.panel.on { display: block; overflow: visible; animation: rise 0.45s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
@@ -157,16 +156,13 @@ nav button {
 nav button svg { width: 1rem; height: 1rem; }
 nav button.on { color: var(--gold); }
 nav button span { max-width: 100%; text-align: center; }
-.wheel { width: auto; height: 100%; max-width: 100%; max-height: 100%; display: block; }
+.wheel { width: 100%; height: auto; display: block; }
 .wheel text { font-family: Literata, "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; fill: #efe6d4; }
-.chart { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0.15rem 0; padding: 0.35rem 0.45rem 0.4rem; overflow: hidden; }
-.chart-sky { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.02rem 0.45rem; font-size: 0.62rem; line-height: 1.2; flex: none; }
-.legend div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.legend span { color: var(--gold); margin-right: 0.2rem; }
-#panel-natal .lead { margin-bottom: 0.12rem; font-size: 0.76rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#panel-natal .muted { margin: 0.1rem 0 0.15rem; font-size: 0.78rem; }
-#panel-natal .btn { flex: none; min-height: 2.35rem; padding: 0.5rem 0.8rem; margin-top: 0.15rem; }
+.chart { display: block; margin: 0.45rem 0; padding: 0.6rem 0.65rem 0.75rem; overflow: visible; }
+.card.chart { overflow: visible; }
+.chart-sky { display: block; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 0.55rem; font-size: 0.78rem; line-height: 1.35; }
+.legend span { color: var(--gold); margin-right: 0.25rem; }
 .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.4rem; }
 .sign {
   border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.55rem 0.25rem; text-align: center;
@@ -270,7 +266,7 @@ nav button span { max-width: 100%; text-align: center; }
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.6.4";
+const APP = "1.6.5";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
     leadNatal:"Положения планет и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
