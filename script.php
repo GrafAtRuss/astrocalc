@@ -176,10 +176,10 @@ return new class () implements InstallerScriptInterface {
 		<description>Natal reading, character, scored horoscope, biorhythms, tarot and RuStore account access for Joomla 4.3, 5 and 6.</description>
 		<element>pkg_astrocalc</element>
 		<type>package</type>
-		<version>1.6.0</version>
+		<version>1.6.7</version>
 		<infourl title="Astro Calculator">https://github.com/GrafAtRuss/astrocalc</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.6.0/pkg_astrocalc-1.6.0-j4-j6.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.6.7/pkg_astrocalc-1.6.7-j4-j6.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>stable</tag>

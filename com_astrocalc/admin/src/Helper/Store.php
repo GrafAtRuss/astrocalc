@@ -48,7 +48,7 @@ class Store
             ' . $db->quoteName('platform') . ' varchar(32) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('app_version') . ' varchar(32) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('full_access') . ' tinyint NOT NULL DEFAULT 0,
-            ' . $db->quoteName('sections') . ' varchar(255) NOT NULL DEFAULT \'\',
+            ' . $db->quoteName('sections') . ' varchar(1000) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('note') . ' varchar(500) NOT NULL DEFAULT \'\',
             ' . $db->quoteName('created') . ' datetime NOT NULL,
             ' . $db->quoteName('modified') . ' datetime NOT NULL,
@@ -57,7 +57,8 @@ class Store
             UNIQUE KEY ' . $db->quoteName('astrocalc_device_code') . ' (' . $db->quoteName('device_code') . ')
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         $db->setQuery($devices)->execute();
-        self::ensureColumn('#__astrocalc_devices', 'sections', 'varchar(255) NOT NULL DEFAULT \'\'');
+        self::ensureColumn('#__astrocalc_devices', 'sections', 'varchar(1000) NOT NULL DEFAULT \'\'');
+        self::widenSections();
         self::$ready = true;
     }
 
@@ -71,6 +72,21 @@ class Store
         }
 
         $db->setQuery('ALTER TABLE ' . $db->quoteName($table) . ' ADD ' . $db->quoteName($name) . ' ' . $definition)->execute();
+    }
+
+    private static function widenSections(): void
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $table = '#__astrocalc_devices';
+        $columns = $db->getTableColumns($table, false);
+        $info = $columns['sections'] ?? $columns['SECTIONS'] ?? null;
+        $type = is_array($info) ? (string) ($info['Type'] ?? $info['type'] ?? '') : '';
+
+        if (preg_match('/varchar\\((\\d+)\\)/i', $type, $match) && (int) $match[1] >= 1000) {
+            return;
+        }
+
+        $db->setQuery('ALTER TABLE ' . $db->quoteName($table) . ' MODIFY ' . $db->quoteName('sections') . ' varchar(1000) NOT NULL DEFAULT \'\'')->execute();
     }
 
     public static function personKey(array $data): string

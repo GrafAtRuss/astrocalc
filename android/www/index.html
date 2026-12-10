@@ -58,7 +58,7 @@ button { cursor: pointer; }
 header {
   position: relative; z-index: 4; flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
-  padding: calc(0.55rem + env(safe-area-inset-top)) 0.9rem 0.5rem;
+  padding: calc(1.5rem + env(safe-area-inset-top)) 3.2rem 0.55rem 0.9rem;
   background: #07060d;
   border-bottom: 1px solid var(--line);
 }
@@ -66,7 +66,7 @@ header > div:first-child { min-width: 0; flex: 1; }
 .kicker { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.58rem; color: var(--gold); }
 header h1 { margin: 0.05rem 0 0; font-family: Literata, Georgia, serif; font-size: 1.28rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { margin: 0.08rem 0 0; color: var(--muted); font-size: 0.75rem; }
-.seal { position: relative; width: 2.8rem; height: 2.8rem; flex: none; }
+.seal { position: relative; width: 2.8rem; height: 2.8rem; flex: none; z-index: 1; }
 .dial { position: absolute; inset: 0; animation: spin 72s linear infinite; }
 .dial i {
   position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center;
@@ -257,7 +257,7 @@ nav button span { max-width: 100%; text-align: center; white-space: nowrap; over
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.6.6";
+const APP = "1.6.7";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
     leadNatal:"Положения планет и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
@@ -266,7 +266,7 @@ const UI = {
     run:"Рассчитать", fillProfile:"Заполнить профиль", needProfile:"Нет даты, времени и города. Заполните профиль — расчёт пойдёт сам.", dayCard:"Карта дня", week:"Расклад недели", copy:"Скопировать код", copied:"Код скопирован",
     birth:"Дата рождения", time:"Время", tz:"Часовой пояс", city:"Город или адрес", here:"Моё место", find:"Найти город",
     lat:"Широта", lon:"Долгота", coordsHint:"Координаты — если город не нашёлся. Можно оставить пустыми.",
-    needDate:"Нужна дата рождения.", needCity:"Укажите город рождения.", noCity:"Такой город не нашёлся.", fail:"Сервер не ответил.", working:"Смотрю небо…",
+    needDate:"Нужна дата рождения.", needCity:"Укажите город рождения.", noCity:"Такой город не нашёлся.", fail:"Сервер не ответил.", working:"Смотрю небо…", lockedBlock:"Этот подраздел выключен. Его включает администратор на странице доступа.",
     full:"Полный доступ, без рекламы", free:"С рекламой", wait:"Жду аккаунт RuStore", web:"Просмотр без кода",
     ad:"Место для объявления. Оно пропадёт, когда этому аккаунту RuStore выдадут полный доступ.",
     yest:"Вчера", today:"Сегодня", tom:"Завтра", after:"Послезавтра", weekL:"Неделя", month:"Месяц", year:"Год",
@@ -286,7 +286,7 @@ const UI = {
     run:"Розрахувати", fillProfile:"Заповнити профіль", needProfile:"Немає дати, часу і міста. Заповніть профіль — розрахунок піде сам.", dayCard:"Карта дня", week:"Розклад тижня", copy:"Скопіювати код", copied:"Код скопійовано",
     birth:"Дата народження", time:"Час", tz:"Часовий пояс", city:"Місто або адреса", here:"Моє місце", find:"Знайти місто",
     lat:"Широта", lon:"Довгота", coordsHint:"Координати — якщо місто не знайшлося. Можна лишити порожніми.",
-    needDate:"Потрібна дата народження.", needCity:"Вкажіть місто народження.", noCity:"Таке місто не знайшлося.", fail:"Сервер не відповів.", working:"Дивлюся небо…",
+    needDate:"Потрібна дата народження.", needCity:"Вкажіть місто народження.", noCity:"Таке місто не знайшлося.", fail:"Сервер не відповів.", working:"Дивлюся небо…", lockedBlock:"Цей підрозділ вимкнено. Його вмикає адміністратор на сторінці доступу.",
     full:"Повний доступ, без реклами", free:"З рекламою", wait:"Чекаю обліковий запис RuStore", web:"Перегляд без коду",
     ad:"Місце для оголошення. Воно зникне, коли цьому обліковому запису RuStore видадуть повний доступ.",
     yest:"Учора", today:"Сьогодні", tom:"Завтра", after:"Післязавтра", weekL:"Тиждень", month:"Місяць", year:"Рік",
@@ -306,7 +306,7 @@ const UI = {
     run:"Разлічыць", fillProfile:"Запоўніць профіль", needProfile:"Няма даты, часу і горада. Запоўніце профіль — разлік пойдзе сам.", dayCard:"Карта дня", week:"Расклад тыдня", copy:"Скапіяваць код", copied:"Код скапіяваны",
     birth:"Дата нараджэння", time:"Час", tz:"Часавы пояс", city:"Горад ці адрас", here:"Маё месца", find:"Знайсці горад",
     lat:"Шырата", lon:"Даўгата", coordsHint:"Каардынаты — калі горад не знайшоўся. Можна пакінуць пустымі.",
-    needDate:"Патрэбная дата нараджэння.", needCity:"Пазначце горад нараджэння.", noCity:"Такі горад не знайшоўся.", fail:"Сервер не адказаў.", working:"Гляджу неба…",
+    needDate:"Патрэбная дата нараджэння.", needCity:"Пазначце горад нараджэння.", noCity:"Такі горад не знайшоўся.", fail:"Сервер не адказаў.", working:"Гляджу неба…", lockedBlock:"Гэты падраздзел выключаны. Яго ўключае адміністратар на старонцы доступу.",
     full:"Поўны доступ, без рэкламы", free:"З рэкламай", wait:"Чакаю ўліковы запіс RuStore", web:"Прагляд без кода",
     ad:"Месца для аб’явы. Яно знікне, калі гэтаму ўліковаму запісу RuStore выдадуць поўны доступ.",
     yest:"Учора", today:"Сёння", tom:"Заўтра", after:"Паслязаўтра", weekL:"Тыдзень", month:"Месяц", year:"Год",
@@ -326,7 +326,7 @@ const UI = {
     run:"Calculate", fillProfile:"Fill in the profile", needProfile:"Date, time and city are missing. Fill in the profile and the reading starts by itself.", dayCard:"Card of the day", week:"Weekly spread", copy:"Copy code", copied:"Code copied",
     birth:"Birth date", time:"Time", tz:"Timezone", city:"City or address", here:"My place", find:"Find the city",
     lat:"Latitude", lon:"Longitude", coordsHint:"Coordinates, if the city is not found. They can stay empty.",
-    needDate:"A birth date is required.", needCity:"Enter the city of birth.", noCity:"That city was not found.", fail:"The server did not answer.", working:"Reading the sky…",
+    needDate:"A birth date is required.", needCity:"Enter the city of birth.", noCity:"That city was not found.", fail:"The server did not answer.", working:"Reading the sky…", lockedBlock:"This part is off. An administrator turns it on from the access page.",
     full:"Full access, no ads", free:"With ads", wait:"Waiting for the RuStore account", web:"Preview without a code",
     ad:"Space for a notice. It goes away when this RuStore account is granted full access.",
     yest:"Yesterday", today:"Today", tom:"Tomorrow", after:"Day after", weekL:"Week", month:"Month", year:"Year",
@@ -995,15 +995,41 @@ function showError(message) {
   node.hidden = false;
   node.textContent = message || t("fail");
 }
+function blockCard(title, text, locked) {
+  const body = locked ? `<p>${esc(t("lockedBlock"))}</p>` : String(text || "").split(/\n\n+/).filter(Boolean).map(part => `<p>${esc(part)}</p>`).join("");
+  return `<article class="card">${title ? `<h3>${esc(title)}</h3>` : ""}${body}</article>`;
+}
 function cards(list) {
-  return (list || []).map(item => `<article class="card"><h3>${esc(item.title || item.position_name || item.name || "")}</h3><p>${esc(item.description || item.text || "")}</p></article>`).join("");
+  return (list || []).map(item => blockCard(item.title || item.position_name || item.name || "", item.description || item.text || "", !!item.locked)).join("");
+}
+function natalBlocks(data) {
+  const blocks = Array.isArray(data.decoding) ? data.decoding.filter(item => item && (item.text || item.locked || item.title)) : [];
+  const pieces = [];
+  const pushParts = (title, text, locked) => {
+    if (locked) {
+      pieces.push(blockCard(title, "", true));
+      return;
+    }
+    const parts = String(text || "").split(/\n\n+/).filter(Boolean);
+    if (!parts.length) {
+      if (title) pieces.push(blockCard(title, "", false));
+      return;
+    }
+    parts.forEach((part, index) => pieces.push(blockCard(index ? "" : title, part, false)));
+  };
+  if (blocks.length) {
+    blocks.forEach(item => pushParts(item.title || "", item.text || "", !!item.locked));
+    return pieces.join("");
+  }
+  pushParts("", String(data.reading || ""), false);
+  return pieces.join("");
 }
 function renderResult(data, kind) {
   const out = document.getElementById("out");
   if (data.locked) out.insertAdjacentHTML("afterbegin", `<div class="card"><h3>${esc(t("account"))}</h3><p>${esc(data.lock || "")}</p></div>`);
   if (kind === "natal") {
     if (data.note) out.insertAdjacentHTML("beforeend", `<p class="muted">${esc(data.note)}</p>`);
-    if (data.reading) out.insertAdjacentHTML("beforeend", `<article class="card"><p>${esc(data.reading)}</p></article>`);
+    if (data.reading || (Array.isArray(data.decoding) && data.decoding.length)) out.insertAdjacentHTML("beforeend", natalBlocks(data));
   }
   if (kind === "character") {
     out.insertAdjacentHTML("beforeend", cards(data.qualities));
@@ -1012,7 +1038,15 @@ function renderResult(data, kind) {
   if (kind === "horoscope" && data.categories) {
     data.categories.forEach(item => {
       const score = Math.max(0, Math.min(10, Number(item.score) || 0));
-      out.insertAdjacentHTML("beforeend", `<article class="card"><div class="score-top"><h3>${esc(item.title || "")}</h3><strong>${score} ${esc(t("score"))}</strong></div><div class="bar"><span style="--w:${score * 10}%"></span></div><p>${esc(item.text || "")}</p></article>`);
+      const parts = String(item.text || "").split(/\n\n+/).filter(Boolean);
+      if (item.locked || !parts.length) {
+        out.insertAdjacentHTML("beforeend", `<article class="card"><div class="score-top"><h3>${esc(item.title || "")}</h3><strong>${score} ${esc(t("score"))}</strong></div><div class="bar"><span style="--w:${score * 10}%"></span></div><p>${item.locked ? esc(t("lockedBlock")) : ""}</p></article>`);
+      } else {
+        parts.forEach((part, index) => {
+          const head = index ? "" : `<div class="score-top"><h3>${esc(item.title || "")}</h3><strong>${score} ${esc(t("score"))}</strong></div><div class="bar"><span style="--w:${score * 10}%"></span></div>`;
+          out.insertAdjacentHTML("beforeend", `<article class="card">${head}<p>${esc(part)}</p></article>`);
+        });
+      }
     });
   }
   if (kind === "bio") {

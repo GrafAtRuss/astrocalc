@@ -10,7 +10,7 @@ use Joomla\Database\DatabaseInterface;
 
 class ParamsHelper
 {
-    public const VERSION = '1.6.0';
+    public const VERSION = '1.6.7';
 
     public const KEYS = [
         'default_lang',
