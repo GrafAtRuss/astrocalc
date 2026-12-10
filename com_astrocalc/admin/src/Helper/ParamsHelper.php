@@ -10,7 +10,7 @@ use Joomla\Database\DatabaseInterface;
 
 class ParamsHelper
 {
-    public const VERSION = '1.6.7';
+    public const VERSION = '1.7.0';
 
     public const KEYS = [
         'default_lang',
@@ -43,7 +43,7 @@ class ParamsHelper
         $params = ComponentHelper::getParams('com_astrocalc');
         $data = [];
 
-        foreach (self::KEYS as $key) {
+        foreach (self::known() as $key) {
             $data[$key] = (string) $params->get($key, self::defaults()[$key] ?? '');
         }
 
@@ -57,9 +57,25 @@ class ParamsHelper
         return (string) $params->get($key, self::defaults()[$key] ?? $default);
     }
 
+    private static function known(): array
+    {
+        return array_merge(self::KEYS, self::gateNames());
+    }
+
+    private static function gateNames(): array
+    {
+        $names = [];
+
+        foreach (array_keys(AccessHelper::GATE_DEFAULT) as $key) {
+            $names[] = AccessHelper::gateParam($key);
+        }
+
+        return $names;
+    }
+
     public static function defaults(): array
     {
-        return [
+        $base = [
             'default_lang' => 'ru',
             'use_approximation' => '1',
             'update_url' => 'https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml',
@@ -84,12 +100,18 @@ class ParamsHelper
             'rustore_products' => "premium_month|Premium month|199\npremium_year|Premium year|1490",
             'rustore_deeplink' => 'astrocalc://pay',
         ];
+
+        foreach (AccessHelper::GATE_DEFAULT as $key => $value) {
+            $base[AccessHelper::gateParam($key)] = $value;
+        }
+
+        return $base;
     }
 
     public static function save(array $input): void
     {
         $current = self::all();
-        $flags = [
+        $flags = array_merge([
             'ads_enabled',
             'ads_context',
             'ads_transition',
@@ -102,11 +124,15 @@ class ParamsHelper
             'ads_page_profile',
             'rustore_enabled',
             'use_approximation',
-        ];
+        ], self::gateNames());
 
-        foreach (self::KEYS as $key) {
+        foreach (self::known() as $key) {
             if (in_array($key, $flags, true)) {
-                $current[$key] = !empty($input[$key]) && (string) $input[$key] !== '0' ? '1' : '0';
+                if (!array_key_exists($key, $input)) {
+                    continue;
+                }
+
+                $current[$key] = (string) $input[$key] !== '0' && (string) $input[$key] !== '' ? '1' : '0';
                 continue;
             }
 

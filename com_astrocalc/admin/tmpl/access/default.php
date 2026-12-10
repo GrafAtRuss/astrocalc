@@ -75,6 +75,9 @@ $add = Route::_('index.php?option=com_astrocalc&task=access.add');
 							<?php endif; ?>
 							<?php
                             $owned = array_filter(array_map('trim', explode(',', (string) ($row['sections'] ?? ''))));
+                            if (in_array('zodiac.personal', $owned, true)) {
+                                $owned[] = 'horoscope.sign';
+                            }
                             ?>
 							<form action="<?php echo Route::_('index.php?option=com_astrocalc&task=access.sections'); ?>" method="post" class="mt-2">
 								<input type="hidden" name="code" value="<?php echo $this->escape($code); ?>">

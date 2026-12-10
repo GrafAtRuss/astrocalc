@@ -79,4 +79,114 @@
 		<field name="rustore_products" type="textarea" label="COM_ASTROCALC_RS_PRODUCTS" rows="5" hint="premium_month|Premium month|199" />
 		<field name="rustore_deeplink" type="text" label="COM_ASTROCALC_RS_DEEPLINK" default="astrocalc://pay" />
 	</fieldset>
+	<fieldset name="gates" label="COM_ASTROCALC_GATES" description="COM_ASTROCALC_GATES_HELP">
+		<field name="gate_natal_wheel" type="list" label="COM_ASTROCALC_ACCESS_SECTION_WHEEL" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_reading" type="list" label="COM_ASTROCALC_ACCESS_SECTION_NATAL" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_asc" type="list" label="COM_ASTROCALC_ACCESS_SECTION_ASC" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_sun" type="list" label="COM_ASTROCALC_ACCESS_SECTION_SUN" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_moon" type="list" label="COM_ASTROCALC_ACCESS_SECTION_MOON" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_mercury" type="list" label="COM_ASTROCALC_ACCESS_SECTION_MERCURY" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_venus" type="list" label="COM_ASTROCALC_ACCESS_SECTION_VENUS" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_mars" type="list" label="COM_ASTROCALC_ACCESS_SECTION_MARS" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_jupiter" type="list" label="COM_ASTROCALC_ACCESS_SECTION_JUPITER" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_saturn" type="list" label="COM_ASTROCALC_ACCESS_SECTION_SATURN" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_uranus" type="list" label="COM_ASTROCALC_ACCESS_SECTION_URANUS" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_neptune" type="list" label="COM_ASTROCALC_ACCESS_SECTION_NEPTUNE" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_pluto" type="list" label="COM_ASTROCALC_ACCESS_SECTION_PLUTO" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_houses" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HOUSES" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_health" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HEALTH" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_natal_links" type="list" label="COM_ASTROCALC_ACCESS_SECTION_LINKS" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_character_cells" type="list" label="COM_ASTROCALC_ACCESS_SECTION_CELLS" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_character_lines" type="list" label="COM_ASTROCALC_ACCESS_SECTION_LINES" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_horoscope_sign" type="list" label="COM_ASTROCALC_ACCESS_SECTION_SIGN" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_horoscope_general" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HORO_GENERAL" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_horoscope_love" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HORO_LOVE" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_horoscope_work" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HORO_WORK" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_horoscope_health" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HORO_HEALTH" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_horoscope_long" type="list" label="COM_ASTROCALC_ACCESS_SECTION_HORO" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_bio_cycles" type="list" label="COM_ASTROCALC_ACCESS_SECTION_BIO" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_tarot_day" type="list" label="COM_ASTROCALC_ACCESS_SECTION_TAROT_DAY" default="0">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+		<field name="gate_tarot_week" type="list" label="COM_ASTROCALC_ACCESS_SECTION_TAROT" default="1">
+			<option value="0">COM_ASTROCALC_GATE_OPEN</option>
+			<option value="1">COM_ASTROCALC_GATE_CLOSED</option>
+		</field>
+	</fieldset>
 </config>

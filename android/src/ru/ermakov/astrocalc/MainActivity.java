@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.graphics.Insets;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -111,6 +112,37 @@ public class MainActivity extends Activity {
                     controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                 }
             }
+            decor.post(new Runnable() {
+                @Override
+                public void run() {
+                    pushInsets();
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void pushInsets() {
+        try {
+            if (web == null) return;
+            float density = getResources().getDisplayMetrics().density;
+            if (density < 0.5f) density = 1f;
+            int topPx = 0;
+            int sidePx = 0;
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+                if (insets != null) {
+                    Insets cut = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
+                    topPx = cut.top;
+                    sidePx = Math.max(cut.right, cut.left);
+                }
+            }
+            float top = Math.max(28f, topPx / density);
+            float side = Math.max(10f, sidePx / density);
+            web.evaluateJavascript(
+                    "document.documentElement.style.setProperty('--seal-shift','" + top + "px');"
+                            + "document.documentElement.style.setProperty('--seal-inset','" + side + "px');",
+                    null);
         } catch (Throwable ignored) {
         }
     }
@@ -147,7 +179,7 @@ public class MainActivity extends Activity {
                 connection.setRequestMethod(verb);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.6.7");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.7.0");
                 if (token != null && !token.isEmpty()) {
                     connection.setRequestProperty("X-Joomla-Token", token);
                 }
@@ -190,7 +222,7 @@ public class MainActivity extends Activity {
                 connection.setConnectTimeout(6000);
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.6.7 (https://xn----8sbgknpmsdm.xn--p1ai)");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.7.0 (https://xn----8sbgknpmsdm.xn--p1ai)");
                 int status = connection.getResponseCode();
                 if (status >= 400) {
                     return "{\"places\":[]}";

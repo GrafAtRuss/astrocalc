@@ -57,8 +57,8 @@ button { cursor: pointer; }
 }
 header {
   position: relative; z-index: 4; flex: none;
-  display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
-  padding: calc(1.5rem + env(safe-area-inset-top)) 3.2rem 0.55rem 0.9rem;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem;
+  padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 0.85rem 0.65rem 0.9rem;
   background: #07060d;
   border-bottom: 1px solid var(--line);
 }
@@ -66,7 +66,11 @@ header > div:first-child { min-width: 0; flex: 1; }
 .kicker { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.58rem; color: var(--gold); }
 header h1 { margin: 0.05rem 0 0; font-family: Literata, Georgia, serif; font-size: 1.28rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { margin: 0.08rem 0 0; color: var(--muted); font-size: 0.75rem; }
-.seal { position: relative; width: 2.8rem; height: 2.8rem; flex: none; z-index: 1; }
+.seal {
+  position: relative; width: 3rem; height: 3rem; flex: none; z-index: 1;
+  margin-top: var(--seal-shift, 1.35rem);
+  margin-right: var(--seal-inset, 0.35rem);
+}
 .dial { position: absolute; inset: 0; animation: spin 72s linear infinite; }
 .dial i {
   position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center;
@@ -76,7 +80,7 @@ header h1 { margin: 0.05rem 0 0; font-family: Literata, Georgia, serif; font-siz
 .dial b { font-weight: 400; transform: rotate(calc(var(--i) * -30deg)); }
 .moon {
   width: 1.45rem; height: 1.45rem; border-radius: 50%;
-  position: absolute; left: 0.67rem; top: 0.67rem;
+  position: absolute; left: 0.78rem; top: 0.78rem;
   background: radial-gradient(circle at 35% 35%, #fff8e8, #d4b483 58%, #8d6b4a);
   box-shadow: 0 0 22px rgba(212, 180, 131, 0.45);
   animation: glow 5.5s ease-in-out infinite;
@@ -144,16 +148,16 @@ td { padding: 0.45rem 0; border-bottom: 1px solid rgba(212, 180, 131, 0.16); ver
 td:last-child { text-align: right; color: var(--muted); }
 nav {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 4;
-  width: min(460px, 100%); display: grid; grid-template-columns: repeat(7, 1fr);
+  width: min(460px, 100%); display: grid; grid-template-columns: repeat(6, 1fr);
   background: #07060d; border-top: 1px solid var(--line);
   padding: 0.35rem 0.08rem calc(0.45rem + env(safe-area-inset-bottom));
 }
 nav button {
   background: transparent; border: 0; color: var(--muted);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
-  font-size: 0.68rem; min-height: 3.7rem; padding: 0.15rem 0.02rem; line-height: 1.05;
+  font-size: 0.72rem; min-height: 3.85rem; padding: 0.15rem 0.02rem; line-height: 1.05;
 }
-nav button svg { width: 1.7rem; height: 1.7rem; }
+nav button svg { width: 1.9rem; height: 1.9rem; }
 nav button.on { color: var(--gold); }
 nav button span { max-width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wheel { width: 100%; height: auto; display: block; }
@@ -163,15 +167,18 @@ nav button span { max-width: 100%; text-align: center; white-space: nowrap; over
 .chart-sky { display: block; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 0.55rem; font-size: 0.78rem; line-height: 1.35; }
 .legend span { color: var(--gold); margin-right: 0.25rem; }
-.signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.4rem; }
-.sign {
-  border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.55rem 0.25rem; text-align: center;
-  background: rgba(10, 8, 14, 0.45);
+.card.block { border-left: 3px solid rgba(212, 180, 131, 0.72); }
+.signs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; margin-top: 0.4rem; }
+button.sign, .sign {
+  border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.5rem 0.2rem; text-align: center;
+  background: rgba(10, 8, 14, 0.45); color: inherit; width: 100%;
 }
 .sign b { display: block; font-size: 1.45rem; font-weight: 400; color: var(--gold); }
-.sign strong { display: block; font-size: 0.78rem; font-weight: 600; }
-.sign small { display: block; color: var(--muted); font-size: 0.68rem; margin-top: 0.15rem; }
+.sign strong { display: block; font-size: 0.72rem; font-weight: 600; }
 .sign.on { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(212, 180, 131, 0.45), 0 0 22px rgba(212, 180, 131, 0.18); }
+.sign-hero { display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.35rem; }
+.sign-hero > b { font-size: 2.7rem; line-height: 1; color: var(--gold); font-weight: 400; }
+.sign-hero h2 { margin: 0; }
 .deck { display: flex; justify-content: center; gap: 0.7rem; margin: 0.4rem 0 0.9rem; }
 .back {
   width: 4.6rem; aspect-ratio: 2 / 3.15; border-radius: 0.7rem; border: 1px solid var(--gold);
@@ -239,7 +246,6 @@ nav button span { max-width: 100%; text-align: center; white-space: nowrap; over
     <section class="panel" id="panel-horoscope"></section>
     <section class="panel" id="panel-bio"></section>
     <section class="panel" id="panel-tarot"></section>
-    <section class="panel" id="panel-zodiac"></section>
     <section class="panel" id="panel-profile"></section>
     <div class="alert" id="error" hidden></div>
     <div id="out"></div>
@@ -257,11 +263,11 @@ nav button span { max-width: 100%; text-align: center; white-space: nowrap; over
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.6.7";
+const APP = "1.7.0";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
-    leadNatal:"Положения планет и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
-    leadHoro:"Четыре темы, у каждой оценка из десяти. Неделя, месяц и год открываются с полным доступом.", leadBio:"Три цикла: тело, чувства и ум.", leadTarot:"Карта дня принадлежит этому аккаунту. Расклад недели — с полным доступом.",
+    leadNatal:"Круг и положения открыты отдельно от текста. Каждая планета, дом и связь — свой блок.", leadChar:"Девять качеств и восемь линий, каждое своим блоком. Без сетки и без счёта цифр.",
+    leadHoro:"У знака свои иконка, описание и гороскоп. Четыре темы, у каждой оценка из десяти.", leadBio:"Три цикла: тело, чувства и ум. Каждый цикл — свой блок.", leadTarot:"Карта дня принадлежит этому аккаунту. Расклад недели открывается отдельно.",
     leadProfile:"Дата, время и город. Код аккаунта RuStore уходит на сайт сам.",
     run:"Рассчитать", fillProfile:"Заполнить профиль", needProfile:"Нет даты, времени и города. Заполните профиль — расчёт пойдёт сам.", dayCard:"Карта дня", week:"Расклад недели", copy:"Скопировать код", copied:"Код скопирован",
     birth:"Дата рождения", time:"Время", tz:"Часовой пояс", city:"Город или адрес", here:"Моё место", find:"Найти город",
@@ -280,8 +286,8 @@ const UI = {
     openStore:"Открыть RuStore", loginStore:"Войти в RuStore", sent:"Код этого аккаунта уже отправлен на сайт. Администратор включает полный доступ вручную.",
     siteName:"ип-ермаков.рф" },
   uk: { brand:"Астрокалькулятор", kicker:"небо · карта · шлях", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Біоритми", tarot:"Таро", profile:"Профіль",
-    leadNatal:"Положення планет і, за повного доступу, письмове розшифрування.", leadChar:"Дев’ять якостей від сили волі до пам’яті і вісім ліній. Без сітки і без лічби цифр.",
-    leadHoro:"Чотири теми, у кожної оцінка з десяти. Тиждень, місяць і рік відкриваються з повним доступом.", leadBio:"Три цикли: тіло, почуття і розум.", leadTarot:"Карта дня належить цьому обліковому запису. Розклад тижня — з повним доступом.",
+    leadNatal:"Коло і положення відкриті окремо від тексту. Кожна планета, дім і зв’язок — свій блок.", leadChar:"Дев’ять якостей і вісім ліній, кожне своїм блоком. Без сітки і без лічби цифр.",
+    leadHoro:"У знака свої іконка, опис і гороскоп. Чотири теми, у кожної оцінка з десяти.", leadBio:"Три цикли: тіло, почуття і розум. Кожен цикл — свій блок.", leadTarot:"Карта дня належить цьому обліковому запису. Розклад тижня відкривається окремо.",
     leadProfile:"Дата, час і місто. Код облікового запису RuStore іде на сайт сам.",
     run:"Розрахувати", fillProfile:"Заповнити профіль", needProfile:"Немає дати, часу і міста. Заповніть профіль — розрахунок піде сам.", dayCard:"Карта дня", week:"Розклад тижня", copy:"Скопіювати код", copied:"Код скопійовано",
     birth:"Дата народження", time:"Час", tz:"Часовий пояс", city:"Місто або адреса", here:"Моє місце", find:"Знайти місто",
@@ -300,8 +306,8 @@ const UI = {
     openStore:"Відкрити RuStore", loginStore:"Увійти в RuStore", sent:"Код цього облікового запису вже надіслано на сайт. Адміністратор вмикає повний доступ вручну.",
     siteName:"ип-ермаков.рф" },
   be: { brand:"Астракалькулятар", kicker:"неба · карта · шлях", natal:"Натал", character:"Характар", horo:"Гараскоп", bio:"Біярытмы", tarot:"Таро", profile:"Профіль",
-    leadNatal:"Палажэнні планет і, пры поўным доступе, пісьмовая расшыфроўка.", leadChar:"Дзевяць якасцей ад сілы волі да памяці і восем ліній. Без сеткі і без ліку лічбаў.",
-    leadHoro:"Чатыры тэмы, у кожнай адзнака з дзесяці. Тыдзень, месяц і год адкрываюцца з поўным доступам.", leadBio:"Тры цыклы: цела, пачуцці і розум.", leadTarot:"Карта дня належыць гэтаму ўліковаму запісу. Расклад тыдня — з поўным доступам.",
+    leadNatal:"Круг і палажэнні адкрытыя асобна ад тэксту. Кожная планета, дом і сувязь — свой блок.", leadChar:"Дзевяць якасцей і восем ліній, кожнае сваім блокам. Без сеткі і без ліку лічбаў.",
+    leadHoro:"У знака свае значок, апісанне і гараскоп. Чатыры тэмы, у кожнай адзнака з дзесяці.", leadBio:"Тры цыклы: цела, пачуцці і розум. Кожны цыкл — свой блок.", leadTarot:"Карта дня належыць гэтаму ўліковаму запісу. Расклад тыдня адкрываецца асобна.",
     leadProfile:"Дата, час і горад. Код уліковага запісу RuStore сыходзіць на сайт сам.",
     run:"Разлічыць", fillProfile:"Запоўніць профіль", needProfile:"Няма даты, часу і горада. Запоўніце профіль — разлік пойдзе сам.", dayCard:"Карта дня", week:"Расклад тыдня", copy:"Скапіяваць код", copied:"Код скапіяваны",
     birth:"Дата нараджэння", time:"Час", tz:"Часавы пояс", city:"Горад ці адрас", here:"Маё месца", find:"Знайсці горад",
@@ -320,8 +326,8 @@ const UI = {
     openStore:"Адкрыць RuStore", loginStore:"Увайсці ў RuStore", sent:"Код гэтага ўліковага запісу ўжо адпраўлены на сайт. Адміністратар уключае поўны доступ уручную.",
     siteName:"ип-ермаков.рф" },
   en: { brand:"Astro Calculator", kicker:"sky · chart · path", natal:"Natal", character:"Character", horo:"Horoscope", bio:"Biorhythm", tarot:"Tarot", profile:"Profile",
-    leadNatal:"Planet positions and, with full access, the written reading.", leadChar:"Nine qualities from willpower through memory, then eight lines. No grid and no digit counts.",
-    leadHoro:"Four themes, each scored out of ten. Week, month and year open with full access.", leadBio:"Three cycles: body, feeling and mind.", leadTarot:"The card of the day belongs to this account. The weekly spread needs full access.",
+    leadNatal:"The wheel and the positions stand apart from the text. Each planet, house and link is its own block.", leadChar:"Nine qualities and eight lines, each in its own block. No grid and no digit counts.",
+    leadHoro:"Each sign has its own icon, description and horoscope. Four themes, each scored out of ten.", leadBio:"Three cycles: body, feeling and mind. Each cycle is its own block.", leadTarot:"The card of the day belongs to this account. The weekly spread opens apart.",
     leadProfile:"Date, time and city. The RuStore account code is sent to the site by itself.",
     run:"Calculate", fillProfile:"Fill in the profile", needProfile:"Date, time and city are missing. Fill in the profile and the reading starts by itself.", dayCard:"Card of the day", week:"Weekly spread", copy:"Copy code", copied:"Code copied",
     birth:"Birth date", time:"Time", tz:"Timezone", city:"City or address", here:"My place", find:"Find the city",
@@ -341,35 +347,23 @@ const UI = {
     siteName:"ип-ермаков.рф" }
 };
 const EXTRA = {
-  ru: { bio:"Ритмы", zodiac:"Знаки", adLabel:"Реклама", next:"Дальше",
-    leadNatal:"Круг показывает положения планет. Письменная расшифровка открывается отдельно.",
-    leadTarot:"Карта рисуется лицом. Карта дня открыта, расклад недели — отдельно.",
-    leadZodiac:"Двенадцать знаков. Солнце подсвечено по дате рождения. Личная строка открывается отдельно.",
-    lockedZodiac:"Личная строка знака откроется, когда администратор включит этот раздел для аккаунта RuStore.",
+  ru: { bio:"Ритмы", adLabel:"Реклама", next:"Дальше",
+    leadTarot:"Карта рисуется лицом. Карта дня и расклад недели — отдельные блоки.",
     sent:"Этот код — аккаунт RuStore, не телефон. На другом аппарате тот же аккаунт вернёт выданные права.",
     fillProfile:"Заполнить профиль",
     webAccount:"В установленном приложении код читается из аккаунта RuStore и уходит на ип-ермаков.рф сам. Тот же аккаунт на другом телефоне возвращает выданные разделы. Здесь расчёт идёт без кода." },
-  uk: { bio:"Ритми", zodiac:"Знаки", adLabel:"Реклама", next:"Далі",
-    leadNatal:"Коло показує положення планет. Письмове розшифрування відкривається окремо.",
-    leadTarot:"Карта малюється обличчям. Карта дня відкрита, розклад тижня — окремо.",
-    leadZodiac:"Дванадцять знаків. Сонце підсвічене за датою народження. Особистий рядок відкривається окремо.",
-    lockedZodiac:"Особистий рядок знака відкриється, коли адміністратор увімкне цей розділ для облікового запису RuStore.",
+  uk: { bio:"Ритми", adLabel:"Реклама", next:"Далі",
+    leadTarot:"Карта малюється обличчям. Карта дня і розклад тижня — окремі блоки.",
     sent:"Цей код — обліковий запис RuStore, не телефон. На іншому апараті той самий обліковий запис поверне видані права.",
     fillProfile:"Заповнити профіль",
     webAccount:"У встановленому застосунку код читається з облікового запису RuStore і йде на ип-ермаков.рф сам. Той самий обліковий запис на іншому телефоні повертає видані розділи. Тут розрахунок іде без коду." },
-  be: { bio:"Рытмы", zodiac:"Знакі", adLabel:"Рэклама", next:"Далей",
-    leadNatal:"Круг паказвае палажэнні планет. Пісьмовая расшыфроўка адкрываецца асобна.",
-    leadTarot:"Карта малюецца тварам. Карта дня адкрытая, расклад тыдня — асобна.",
-    leadZodiac:"Дванаццаць знакаў. Сонца падсветленае па даце нараджэння. Асабісты радок адкрываецца асобна.",
-    lockedZodiac:"Асабісты радок знака адкрыецца, калі адміністратар уключыць гэты раздзел для ўліковага запісу RuStore.",
+  be: { bio:"Рытмы", adLabel:"Рэклама", next:"Далей",
+    leadTarot:"Карта малюецца тварам. Карта дня і расклад тыдня — асобныя блокі.",
     sent:"Гэты код — уліковы запіс RuStore, не тэлефон. На іншым апараце той самы ўліковы запіс верне выдадзеныя правы.",
     fillProfile:"Запоўніць профіль",
     webAccount:"У ўсталяванай праграме код чытаецца з уліковага запісу RuStore і сыходзіць на ип-ермаков.рф сам. Той самы ўліковы запіс на іншым тэлефоне вяртае выдадзеныя раздзелы. Тут разлік ідзе без кода." },
-  en: { bio:"Rhythms", zodiac:"Signs", adLabel:"Notice", next:"Continue",
-    leadNatal:"The wheel shows the planet positions. The written reading opens on its own.",
-    leadTarot:"The card is drawn as a face. The card of the day is open, the weekly spread is separate.",
-    leadZodiac:"Twelve signs. The Sun is marked from the birth date. The personal line opens on its own.",
-    lockedZodiac:"The personal sign line opens when an administrator turns that section on for the RuStore account.",
+  en: { bio:"Rhythms", adLabel:"Notice", next:"Continue",
+    leadTarot:"The card is drawn as a face. The card of the day and the weekly spread are separate blocks.",
     sent:"This code is the RuStore account, not the phone. The same account on another device brings the grants back.",
     fillProfile:"Fill in the profile",
     webAccount:"In the installed app the code is read from the RuStore account and sent to ип-ермаков.рф by itself. The same account on another phone brings the granted sections back. This preview calculates without a code." }
@@ -400,10 +394,23 @@ const BODY = {
 function mod(value, base) { return ((value % base) + base) % base; }
 function fullAccess() { return !!(state.access && state.access.full_access); }
 function sectionOpen(id) {
-  if (!state.device_code) return true;
-  if (fullAccess()) return true;
-  const sections = state.access && state.access.sections;
-  return Array.isArray(sections) && sections.indexOf(id) !== -1;
+  if (!state.device_code || fullAccess()) return true;
+  if (id === "zodiac.personal") id = "horoscope.sign";
+  const access = state.access || {};
+  const sections = Array.isArray(access.sections) ? access.sections : [];
+  const gates = Array.isArray(access.gates) ? access.gates : null;
+  const gated = key => gates ? gates.indexOf(key) !== -1 : legacyGated(key);
+  const has = key => sections.indexOf(key) !== -1;
+  if (id.indexOf("natal.") === 0 && id !== "natal.wheel" && id !== "natal.reading" && !gated("natal.reading")) return true;
+  if (!gated(id)) return true;
+  if (has(id)) return true;
+  if (id === "horoscope.sign" && has("zodiac.personal")) return true;
+  if (id.indexOf("natal.") === 0 && id !== "natal.wheel" && id !== "natal.reading" && has("natal.reading")) return true;
+  return false;
+}
+function legacyGated(id) {
+  if (id === "horoscope.sign" || id === "horoscope.long" || id === "tarot.week") return true;
+  return id.indexOf("natal.") === 0 && id !== "natal.wheel";
 }
 function langName(row) { return row[state.lang] || row.ru; }
 function sunSign(date) {
@@ -541,13 +548,25 @@ function wheelBlock() {
   const chart = chartForWheel();
   return `<div class="card chart"><div class="chart-sky">${wheelSvg(chart)}</div>${wheelLegend(chart)}</div>`;
 }
-function zodiacPanel() {
-  const sun = sunSign(state.birth_date);
-  const tiles = ZODIAC.map(sign => `<article class="sign${sun && sun.id === sign.id ? " on" : ""}"><b>${sign.glyph}</b><strong>${esc(langName(sign.name))}</strong><small>${sign.from[1]}.${String(sign.from[0]).padStart(2,"0")}–${sign.to[1]}.${String(sign.to[0]).padStart(2,"0")}</small></article>`).join("");
-  let note = "";
-  if (sun && sectionOpen("zodiac.personal")) note = `<article class="card"><h3>${sun.glyph} ${esc(langName(sun.name))}</h3><p>${esc(langName(sun.line))}</p></article>`;
-  else if (sun) note = `<article class="card"><h3>${sun.glyph} ${esc(langName(sun.name))}</h3><p>${esc(t("lockedZodiac"))}</p></article>`;
-  return `<p class="lead">${esc(t("leadZodiac"))}</p><div class="signs">${tiles}</div>${note}`;
+function zodiacPanel() { return ""; }
+let pickedSign = "";
+function activeSign() {
+  if (pickedSign) {
+    const found = ZODIAC.find(sign => sign.id === pickedSign);
+    if (found) return found;
+  }
+  return sunSign(state.birth_date) || ZODIAC[0];
+}
+function signSpan(sign) {
+  const pad = value => String(value).padStart(2, "0");
+  return sign.from[1] + "." + pad(sign.from[0]) + " – " + sign.to[1] + "." + pad(sign.to[0]);
+}
+function signBoard() {
+  const sign = activeSign();
+  const tiles = ZODIAC.map(item => `<button type="button" class="sign${item.id === sign.id ? " on" : ""}" data-sign="${item.id}"><b>${item.glyph}</b><strong>${esc(langName(item.name))}</strong></button>`).join("");
+  const open = sectionOpen("horoscope.sign") || sectionOpen("zodiac.personal");
+  const text = open ? langName(sign.line) : t("lockedBlock");
+  return `<div class="signs">${tiles}</div><article class="card sign-card"><div class="sign-hero"><b>${sign.glyph}</b><div><h2>${esc(langName(sign.name))}</h2><p class="muted">${esc(signSpan(sign))}</p></div></div><p>${esc(text)}</p></article>`;
 }
 function tarotCorner(id) {
   const roman = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
@@ -574,9 +593,9 @@ function tarotFigure(card, solo) {
   return `<figure class="tarot${card.reversed ? " rev" : ""}${solo ? " solo" : ""}"><img class="tarot-face" src="${cardFile(card.id)}" alt="${esc(name)}"></img><figcaption>${esc(title)}</figcaption></figure>`;
 }
 function tarotBlock(card) {
-  const text = card.description ? `<p>${esc(card.description)}</p>` : "";
+  const text = card.locked ? `<p>${esc(t("lockedBlock"))}</p>` : (card.description ? `<p>${esc(card.description)}</p>` : "");
   const orient = card.orientation ? `<p class="muted">${esc(card.orientation)}${card.name ? " · " + esc(card.name) : ""}</p>` : "";
-  return `<article class="card">${tarotFigure(card, true)}${orient}${text}</article>`;
+  return `<article class="card block">${tarotFigure(card, true)}${orient}${text}</article>`;
 }
 function spreadBlock(list) {
   const faces = (list || []).map(card => tarotFigure(card, false)).join("");
@@ -603,7 +622,6 @@ const TABS = [
   ["horoscope", "M4 16c2-6 4-6 6 0s4 6 6 0"],
   ["bio", "M4 12h3l2-5 3 10 2-5h6"],
   ["tarot", "M8 4h8v16H8zM10 8h4"],
-  ["zodiac", "M12 3.2l1.6 4.6 4.8.3-3.8 3 1.3 4.7L12 13.4 8.1 15.8l1.3-4.7-3.8-3 4.8-.3z"],
   ["profile", "M12 8a2.6 2.6 0 1 0 0-5.2A2.6 2.6 0 0 0 12 8zM6.5 19c.8-2.8 2.7-4.2 5.5-4.2s4.7 1.4 5.5 4.2"]
 ];
 const PERIODS = [["yesterday","yest"],["today","today"],["tomorrow","tom"],["day_after","after"],["week","weekL"],["month","month"],["year","year"]];
@@ -914,7 +932,7 @@ function paintChrome() {
   document.getElementById("adLabel").textContent = t("adLabel");
   document.getElementById("adText").textContent = promo.text || dict.ad;
   document.getElementById("ad").hidden = !(promo.context && !fullAccess());
-  const labels = { natal:"natal", character:"character", horoscope:"horo", bio:"bio", tarot:"tarot", zodiac:"zodiac", profile:"profile" };
+  const labels = { natal:"natal", character:"character", horoscope:"horo", bio:"bio", tarot:"tarot", profile:"profile" };
   document.getElementById("nav").innerHTML = TABS.map(([id, d]) => `<button type="button" data-tab="${id}" class="${tab === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${d}"/></svg><span>${esc(dict[labels[id]] || id)}</span></button>`).join("");
 }
 function field(name, label, type, value) {
@@ -957,12 +975,11 @@ function renderForm() {
   const ready = profileReady();
   const periods = `<div class="seg">${PERIODS.map(([id, key]) => `<button type="button" data-period="${id}" class="${period === id ? "on" : ""}">${esc(t(key))}</button>`).join("")}</div>`;
   const panels = {
-    natal: ready ? `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}${wheelBlock()}` : askProfile(),
+    natal: ready ? `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}${sectionOpen("natal.wheel") ? wheelBlock() : blockCard(t("natal"), "", true)}` : askProfile(),
     character: ready ? `<p class="lead">${esc(t("leadChar"))}</p>${profileLine()}` : askProfile(),
-    horoscope: ready ? `<p class="lead">${esc(t("leadHoro"))}</p>${profileLine()}${periods}` : askProfile(),
+    horoscope: ready ? `<p class="lead">${esc(t("leadHoro"))}</p>${profileLine()}${signBoard()}${periods}` : askProfile(),
     bio: ready ? `<p class="lead">${esc(t("leadBio"))}</p>${profileLine()}` : askProfile(),
     tarot: ready ? `<p class="lead">${esc(t("leadTarot"))}</p>` : askProfile(),
-    zodiac: zodiacPanel(),
     profile: `<p class="lead">${esc(t("leadProfile"))}</p>
       <div class="row">${field("birth_date", t("birth"), "date", state.birth_date)}${field("birth_time", t("time"), "time", state.birth_time.slice(0,5))}</div>
       ${field("city", t("city"), "text", state.city)}
@@ -997,7 +1014,32 @@ function showError(message) {
 }
 function blockCard(title, text, locked) {
   const body = locked ? `<p>${esc(t("lockedBlock"))}</p>` : String(text || "").split(/\n\n+/).filter(Boolean).map(part => `<p>${esc(part)}</p>`).join("");
-  return `<article class="card">${title ? `<h3>${esc(title)}</h3>` : ""}${body}</article>`;
+  return `<article class="card block">${title ? `<h3>${esc(title)}</h3>` : ""}${body}</article>`;
+}
+function pieceText(text) {
+  const raw = String(text || "").replace(/\r/g, "").trim();
+  if (!raw) return [];
+  const out = [];
+  raw.split(/\n{2,}/).forEach(chunk => {
+    const lines = chunk.split(/\n/).map(line => line.trim()).filter(Boolean);
+    let buf = [];
+    const flush = () => { if (buf.length) { out.push(buf.join("\n")); buf = []; } };
+    lines.forEach(line => {
+      const head = /^\d+\s+\S/.test(line) || /^[^:]{2,28}:\s+\S/.test(line);
+      if (head && buf.length) flush();
+      buf.push(line);
+    });
+    flush();
+  });
+  return out;
+}
+function pieceTitle(part, fallback) {
+  const line = String(part || "").split("\n")[0];
+  const house = line.match(/^(\d+\s+[^.!\n]{1,24})/);
+  if (house) return house[1].replace(/[.:]$/, "");
+  const named = line.match(/^([^:]{2,28}):/);
+  if (named) return named[1];
+  return fallback || "";
 }
 function cards(list) {
   return (list || []).map(item => blockCard(item.title || item.position_name || item.name || "", item.description || item.text || "", !!item.locked)).join("");
@@ -1010,12 +1052,12 @@ function natalBlocks(data) {
       pieces.push(blockCard(title, "", true));
       return;
     }
-    const parts = String(text || "").split(/\n\n+/).filter(Boolean);
+    const parts = pieceText(text);
     if (!parts.length) {
       if (title) pieces.push(blockCard(title, "", false));
       return;
     }
-    parts.forEach((part, index) => pieces.push(blockCard(index ? "" : title, part, false)));
+    parts.forEach((part, index) => pieces.push(blockCard(index ? pieceTitle(part, "") : (title || pieceTitle(part, "")), part, false)));
   };
   if (blocks.length) {
     blocks.forEach(item => pushParts(item.title || "", item.text || "", !!item.locked));
@@ -1055,7 +1097,8 @@ function renderResult(data, kind) {
       const percent = Number(cycle.percent) || 0;
       const width = Math.abs(percent) / 2;
       const left = percent >= 0 ? 50 : 50 - width;
-      out.insertAdjacentHTML("beforeend", `<article class="card"><div class="bio-top"><h3>${esc(cycle.title || "")}</h3><strong>${percent}</strong></div><div class="bio"><i style="left:${left}%;width:${width}%"></i></div><p>${esc(cycle.description || "")}${cycle.critical ? " · " + esc(t("critical")) : ""}</p></article>`);
+      const text = cycle.locked ? t("lockedBlock") : (cycle.description || "");
+      out.insertAdjacentHTML("beforeend", `<article class="card block"><div class="bio-top"><h3>${esc(cycle.title || "")}</h3><strong>${percent}</strong></div><div class="bio"><i style="left:${left}%;width:${width}%"></i></div><p>${esc(text)}${cycle.critical && !cycle.locked ? " · " + esc(t("critical")) : ""}</p></article>`);
     });
   }
   if (data.card) out.insertAdjacentHTML("beforeend", tarotBlock(data.card));
@@ -1108,7 +1151,7 @@ async function run(kind, token, here) {
     }
     if (here && tab !== here) return;
     const path = { natal:"natal", character:"psychomatrix", horoscope:"horoscope", bio:"biorhythm", tarotday:"tarot/day", tarotweek:"tarot/week", access:"access" }[kind];
-    const extra = kind === "horoscope" ? { period } : {};
+    const extra = kind === "horoscope" ? { period: period, sign: activeSign().id } : {};
     const data = await api(path, extra);
     if (mine !== job || (here && tab !== here)) return;
     renderResult(data, kind.startsWith("tarot") ? "tarot" : kind);
@@ -1140,7 +1183,7 @@ async function runTarot(token, here) {
   }
 }
 function autoRun() {
-  if (!profileReady() || tab === "profile" || tab === "zodiac") return;
+  if (!profileReady() || tab === "profile") return;
   const mine = ++job;
   const here = tab;
   const scroller = document.querySelector("main");
@@ -1207,6 +1250,8 @@ document.body.addEventListener("click", event => {
     autoRun();
     return;
   }
+  const signButton = event.target.closest("[data-sign]");
+  if (signButton) { pickedSign = signButton.dataset.sign; renderForm(); autoRun(); return; }
   const periodButton = event.target.closest("[data-period]");
   if (periodButton) { period = periodButton.dataset.period; renderForm(); autoRun(); return; }
   const placeButton = event.target.closest("[data-place]");

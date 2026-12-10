@@ -27,24 +27,13 @@ class ForecastHelper
             return ['error' => Texts::line('invalid_date', $lang)];
         }
 
-        $natal = NatalHelper::calculate(
-            (string) $data['birth_date'],
-            (string) ($data['birth_time'] ?? '12:00:00'),
-            (float) ($data['latitude'] ?? 0),
-            (float) ($data['longitude'] ?? 0),
-            (string) $data['timezone'],
-            $lang
-        );
-
-        if (isset($natal['error'])) {
-            return $natal;
-        }
-
+        $sign = self::resolveSign($data, $lang);
         $now = new \DateTime('now', $tz);
         $window = self::window($now, $period);
-        $stored = Store::forecastGet(Store::personKey($data), $lang, $window['key']);
+        $storeKey = sha1('sign|' . $sign['key']);
+        $stored = Store::forecastGet($storeKey, $lang, $window['key']);
 
-        if (is_array($stored) && (int) ($stored['version'] ?? 0) >= 2 && !empty($stored['categories'])) {
+        if (is_array($stored) && (int) ($stored['version'] ?? 0) >= 3 && ($stored['sign'] ?? '') === $sign['key'] && !empty($stored['categories'])) {
             $stored['period'] = $period;
             $stored['period_name'] = Texts::line('period_' . $period, $lang);
             $stored['from_database'] = true;
@@ -52,23 +41,17 @@ class ForecastHelper
             return $stored;
         }
 
-        $natalLons = ['asc' => (float) $natal['ascendant']['longitude']];
+        $sky = self::collect($window, self::signChart($sign['key']));
+        $categories = self::categories($window, $sky, $sign['birth'], $lang);
+        $voice = trim($sign['name'] . '. ' . $sign['line']);
 
-        foreach ($natal['planets'] as $planet) {
-            $natalLons[strtolower($planet['body'])] = (float) $planet['longitude'];
-        }
-
-        $sky = self::collect($window, $natalLons);
-        $sun = null;
-
-        foreach ($natal['planets'] as $planet) {
-            if ($planet['body'] === 'Sun') {
-                $sun = $planet;
-                break;
+        foreach ($categories as &$category) {
+            if (($category['key'] ?? '') === 'general' && $voice !== '') {
+                $category['text'] = trim($voice . "\n\n" . (string) ($category['text'] ?? ''));
             }
         }
+        unset($category);
 
-        $categories = self::categories($window, $sky, (string) $data['birth_date'], $lang);
         $joined = [];
 
         foreach ($categories as $category) {
@@ -76,11 +59,13 @@ class ForecastHelper
         }
 
         $payload = [
-            'version' => 2,
+            'version' => 3,
             'birth_date' => $data['birth_date'],
             'language' => $lang,
-            'sign' => $sun['sign'] ?? '',
-            'sign_name' => $sun['sign_name'] ?? '',
+            'sign' => $sign['key'],
+            'sign_name' => $sign['name'],
+            'sign_glyph' => $sign['glyph'],
+            'sign_line' => $sign['line'],
             'period' => $period,
             'period_name' => Texts::line('period_' . $period, $lang),
             'period_key' => $window['key'],
@@ -90,7 +75,7 @@ class ForecastHelper
             'note' => Library::lang(Library::load('sky')['note'] ?? [], $lang),
             'from_database' => false,
         ];
-        Store::forecastPut(Store::personKey($data), $lang, $window['key'], $payload);
+        Store::forecastPut($storeKey, $lang, $window['key'], $payload);
 
         return $payload;
     }
@@ -518,5 +503,94 @@ class ForecastHelper
             '{natal}' => Library::lang($copy['natal_to'][$hit['natal']] ?? [], $lang),
             '{text}' => $meaning,
         ]));
+    }
+
+    private const GLYPH = [
+        'aries' => '♈', 'taurus' => '♉', 'gemini' => '♊', 'cancer' => '♋', 'leo' => '♌', 'virgo' => '♍',
+        'libra' => '♎', 'scorpio' => '♏', 'sagittarius' => '♐', 'capricorn' => '♑', 'aquarius' => '♒', 'pisces' => '♓',
+    ];
+
+    private const SIGN_DAY = [
+        'aries' => '2000-04-05',
+        'taurus' => '2000-05-05',
+        'gemini' => '2000-06-05',
+        'cancer' => '2000-07-07',
+        'leo' => '2000-08-07',
+        'virgo' => '2000-09-07',
+        'libra' => '2000-10-07',
+        'scorpio' => '2000-11-07',
+        'sagittarius' => '2000-12-07',
+        'capricorn' => '2000-01-05',
+        'aquarius' => '2000-02-04',
+        'pisces' => '2000-03-06',
+    ];
+
+    private static function resolveSign(array $data, string $lang): array
+    {
+        $keys = array_keys(self::SIGN_DAY);
+        $asked = strtolower(trim((string) ($data['sign'] ?? '')));
+
+        if (!in_array($asked, $keys, true)) {
+            $parts = explode('-', (string) ($data['birth_date'] ?? ''));
+            $asked = Texts::signByDate((int) ($parts[1] ?? 1), (int) ($parts[2] ?? 1), $lang)['key'];
+        }
+
+        $bits = explode('-', self::SIGN_DAY[$asked]);
+        $named = Texts::signByDate((int) $bits[1], (int) $bits[2], $lang);
+
+        return [
+            'key' => $asked,
+            'name' => $named['name'],
+            'glyph' => self::GLYPH[$asked] ?? '',
+            'line' => self::signLine($asked, $lang),
+            'birth' => self::SIGN_DAY[$asked],
+        ];
+    }
+
+    private static function signChart(string $sign): array
+    {
+        $index = array_search($sign, array_keys(self::SIGN_DAY), true);
+        $index = $index === false ? 0 : (int) $index;
+        $sun = $index * 30 + 15;
+        $wrap = static function (float $deg): float {
+            $deg = fmod($deg, 360.0);
+
+            return $deg < 0 ? $deg + 360.0 : $deg;
+        };
+
+        return [
+            'asc' => $wrap($sun - 15),
+            'sun' => (float) $sun,
+            'moon' => $wrap($sun + 103 + $index * 11),
+            'mercury' => $wrap($sun + 22),
+            'venus' => $wrap($sun + 47 + $index * 3),
+            'mars' => $wrap($sun + 128),
+            'jupiter' => $wrap($sun + 176 + $index * 5),
+            'saturn' => $wrap($sun + 214),
+            'uranus' => $wrap($sun + 250),
+            'neptune' => $wrap($sun + 281),
+            'pluto' => $wrap($sun + 309),
+        ];
+    }
+
+    private static function signLine(string $sign, string $lang): string
+    {
+        $lines = [
+            'aries' => ['ru' => 'Прямой ход и быстрый запал: решение приходит раньше сомнения.', 'uk' => 'Прямий хід і швидкий запал: рішення приходить раніше за сумнів.', 'be' => 'Прамы ход і хуткі запал: рашэнне прыходзіць раней за сумненне.', 'en' => 'A straight move and a quick spark: the decision comes before the doubt.'],
+            'taurus' => ['ru' => 'Держит выбранное и не любит суету вокруг своего.', 'uk' => 'Тримає вибране і не любить метушню навколо свого.', 'be' => 'Трымае абранае і не любіць мітусні вакол свайго.', 'en' => 'Holds what was chosen and dislikes fuss around it.'],
+            'gemini' => ['ru' => 'Два взгляда сразу: слово легко, внимание прыгает дальше.', 'uk' => 'Два погляди одразу: слово легке, увага стрибає далі.', 'be' => 'Два позіркі адразу: слова лёгкае, увага скача далей.', 'en' => 'Two views at once: the word is light and attention moves on.'],
+            'cancer' => ['ru' => 'Дом и свои люди важнее шума. Настроение ведёт день.', 'uk' => 'Дім і свої люди важливіші за шум. Настрій веде день.', 'be' => 'Дом і свае людзі важнейшыя за шум. Настрой вядзе дзень.', 'en' => 'Home and one\'s own people matter more than noise. Mood leads the day.'],
+            'leo' => ['ru' => 'Хочет, чтобы дело было видно, и греет тех, кого признал.', 'uk' => 'Хоче, щоб справа була видна, і гріє тих, кого визнав.', 'be' => 'Хоча, каб справа была бачная, і грэе тых, каго прызнаў.', 'en' => 'Wants the work to be seen, and warms the people who are recognised.'],
+            'virgo' => ['ru' => 'Замечает мелкий сбой и чинит его раньше, чем скажет вслух.', 'uk' => 'Помічає дрібний збій і лагодить його раніше, ніж скаже вголос.', 'be' => 'Заўважае дробны збой і ладзіць яго раней, чым скажа ўголас.', 'en' => 'Notices a small fault and mends it before saying it aloud.'],
+            'libra' => ['ru' => 'Ищет ровный тон между двумя сторонами и не любит резкий край.', 'uk' => 'Шукає рівний тон між двома сторонами і не любить різкий край.', 'be' => 'Шукае роўны тон паміж двума бакамі і не любіць рэзкі край.', 'en' => 'Looks for an even tone between two sides and dislikes a sharp edge.'],
+            'scorpio' => ['ru' => 'Держит глубину при себе. Доверие редкое и надолго.', 'uk' => 'Тримає глибину при собі. Довіра рідкісна і надовго.', 'be' => 'Трымае глыбіню пры сабе. Давер рэдкі і надоўга.', 'en' => 'Keeps the depth private. Trust is rare and lasts.'],
+            'sagittarius' => ['ru' => 'Тянет дальше горизонта. Смысл важнее удобной клетки.', 'uk' => 'Тягне далі за обрій. Сенс важливіший за зручну клітку.', 'be' => 'Цягне далей за гарызонт. Сэнс важнейшы за зручную клетку.', 'en' => 'Pulls past the horizon. Meaning matters more than a comfortable cage.'],
+            'capricorn' => ['ru' => 'Строит шаг за шагом и считает срок, а не настроение.', 'uk' => 'Будує крок за кроком і рахує строк, а не настрій.', 'be' => 'Будуе крок за крокам і лічыць тэрмін, а не настрой.', 'en' => 'Builds step by step and counts the term, not the mood.'],
+            'aquarius' => ['ru' => 'Смотрит на общее правило сбоку и собирает своих по идее.', 'uk' => 'Дивиться на спільне правило збоку і збирає своїх за ідеєю.', 'be' => 'Глядзіць на агульнае правіла збоку і збірае сваіх па ідэі.', 'en' => 'Looks at the shared rule from the side and gathers people by an idea.'],
+            'pisces' => ['ru' => 'Слышит недосказанное. Граница между своим и чужим бывает тонкой.', 'uk' => 'Чує недомовлене. Межа між своїм і чужим буває тонкою.', 'be' => 'Чуе недаказанае. Мяжа паміж сваім і чужым бывае тонкая.', 'en' => 'Hears what was left unsaid. The line between one\'s own and another\'s can be thin.'],
+        ];
+        $row = $lines[$sign] ?? [];
+
+        return (string) ($row[$lang] ?? $row['ru'] ?? '');
     }
 }

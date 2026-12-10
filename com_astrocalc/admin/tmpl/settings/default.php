@@ -6,6 +6,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use Ermakov\Component\Astrocalc\Administrator\Helper\AccessHelper;
 
 $p = $this->params;
 $check = Route::_('index.php?option=com_astrocalc&task=settings.check&' . Session::getFormToken() . '=1');
@@ -141,6 +142,27 @@ $yesNo = static function (string $name, string $value): string {
 			</fieldset>
 		</div>
 	</div>
+	<fieldset class="options-form mt-3">
+		<legend><?php echo Text::_('COM_ASTROCALC_GATES'); ?></legend>
+		<p class="text-muted"><?php echo Text::_('COM_ASTROCALC_GATES_HELP'); ?></p>
+		<?php foreach (AccessHelper::catalog() as $group => $items) : ?>
+			<h3 class="h5 mt-3"><?php echo Text::_($group); ?></h3>
+			<div class="row">
+				<?php foreach ($items as $id => $label) :
+                    $name = AccessHelper::gateParam($id);
+                    $value = (string) ($p[$name] ?? (AccessHelper::GATE_DEFAULT[$id] ?? '1'));
+                    ?>
+					<div class="col-md-6 mb-3">
+						<label class="form-label" for="<?php echo $this->escape($name); ?>"><?php echo Text::_($label); ?></label>
+						<select class="form-select" name="jform[<?php echo $this->escape($name); ?>]" id="<?php echo $this->escape($name); ?>">
+							<option value="0"<?php echo $value === '0' ? ' selected' : ''; ?>><?php echo Text::_('COM_ASTROCALC_GATE_OPEN'); ?></option>
+							<option value="1"<?php echo $value !== '0' ? ' selected' : ''; ?>><?php echo Text::_('COM_ASTROCALC_GATE_CLOSED'); ?></option>
+						</select>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		<?php endforeach; ?>
+	</fieldset>
 	<input type="hidden" name="task" value="">
 	<?php echo HTMLHelper::_('form.token'); ?>
 </form>

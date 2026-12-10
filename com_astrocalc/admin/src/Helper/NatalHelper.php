@@ -262,7 +262,9 @@ class NatalHelper
         };
         $ascLabel = Library::lang(Library::load('sky')['asc_name'] ?? [], $lang);
         $push('asc', ($ascLabel !== '' ? $ascLabel : 'Asc') . ': ' . (string) ($asc['sign_name'] ?? ''), Library::natal('asc', (string) ($asc['sign'] ?? ''), $lang));
-        $push('asc', (string) ($asc['house_name'] ?? ''), Library::lang($chart['houses']['1'] ?? [], $lang));
+        $push('houses', (string) ($asc['house_name'] ?? ''), Library::lang($chart['houses']['1'] ?? [], $lang));
+
+        $seenHouses = ['1' => true];
 
         foreach (['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as $key) {
             $planet = $by[$key] ?? null;
@@ -273,7 +275,11 @@ class NatalHelper
 
             $push($key, (string) ($planet['body_name'] ?? '') . ': ' . (string) ($planet['sign_name'] ?? ''), Library::natal($key, (string) ($planet['sign'] ?? ''), $lang));
             $house = (string) ($planet['house'] ?? '');
-            $push($key, (string) ($planet['house_name'] ?? ''), Library::lang($chart['houses'][$house] ?? [], $lang));
+
+            if ($house !== '' && !isset($seenHouses[$house])) {
+                $seenHouses[$house] = true;
+                $push('houses', (string) ($planet['house_name'] ?? ''), Library::lang($chart['houses'][$house] ?? [], $lang));
+            }
         }
 
         $health = [Library::lang($chart['titles']['health_lead'] ?? [], $lang)];
