@@ -26,23 +26,21 @@
   font-family: Manrope, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); }
-body { min-height: 100%; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; touch-action: pan-y; }
+body { height: 100%; }
 body:before {
   content: "";
-  position: fixed; inset: -18%;
+  position: fixed; inset: 0;
   background:
     radial-gradient(ellipse at 18% 8%, rgba(96, 52, 128, 0.42), transparent 42%),
     radial-gradient(ellipse at 86% 28%, rgba(36, 62, 118, 0.38), transparent 46%),
     radial-gradient(ellipse at 48% 100%, rgba(128, 78, 36, 0.2), transparent 38%);
-  animation: drift 26s ease-in-out infinite alternate;
   pointer-events: none; z-index: 0;
 }
-@keyframes drift { to { transform: translate3d(-4%, 3%, 0) scale(1.06); } }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.orbit { position: fixed; left: 50%; top: 36%; width: 0; height: 0; z-index: 0; pointer-events: none; }
+.orbit { display: none; }
 .ring {
   width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, transparent 0 14.2deg, rgba(212, 180, 131, 0.45) 14.2deg 14.55deg);
@@ -54,18 +52,21 @@ button { cursor: pointer; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .app {
   position: relative; z-index: 1;
-  width: min(460px, 100%); min-height: 100%; margin: 0 auto;
-  padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  width: min(460px, 100%); height: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; overflow: hidden;
 }
 header {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.55rem;
-  padding: 0.15rem 0.75rem 0; flex: none;
+  position: relative; z-index: 4; flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
+  padding: calc(0.55rem + env(safe-area-inset-top)) 0.9rem 0.5rem;
+  background: #07060d;
+  border-bottom: 1px solid var(--line);
 }
 header > div:first-child { min-width: 0; flex: 1; }
-.kicker { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.52rem; color: var(--gold); }
-header h1 { margin: 0; font-family: Literata, Georgia, serif; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status { margin: 0; color: var(--muted); font-size: 0.68rem; }
-.seal { position: relative; width: 2.45rem; height: 2.45rem; flex: none; }
+.kicker { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.58rem; color: var(--gold); }
+header h1 { margin: 0.05rem 0 0; font-family: Literata, Georgia, serif; font-size: 1.28rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status { margin: 0.08rem 0 0; color: var(--muted); font-size: 0.75rem; }
+.seal { position: relative; width: 2.8rem; height: 2.8rem; flex: none; }
 .dial { position: absolute; inset: 0; animation: spin 72s linear infinite; }
 .dial i {
   position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center;
@@ -74,8 +75,8 @@ header h1 { margin: 0; font-family: Literata, Georgia, serif; font-size: 1.05rem
 }
 .dial b { font-weight: 400; transform: rotate(calc(var(--i) * -30deg)); }
 .moon {
-  width: 1.3rem; height: 1.3rem; border-radius: 50%;
-  position: absolute; left: 0.57rem; top: 0.57rem;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  position: absolute; left: 0.67rem; top: 0.67rem;
   background: radial-gradient(circle at 35% 35%, #fff8e8, #d4b483 58%, #8d6b4a);
   box-shadow: 0 0 22px rgba(212, 180, 131, 0.45);
   animation: glow 5.5s ease-in-out infinite;
@@ -85,7 +86,7 @@ header h1 { margin: 0; font-family: Literata, Georgia, serif; font-size: 1.05rem
   background: var(--bg); opacity: 0.9;
 }
 @keyframes glow { 50% { box-shadow: 0 0 34px rgba(212, 180, 131, 0.7); } }
-main { padding: 0.35rem 0.85rem 1.1rem; }
+main { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior-x: none; padding: 0.7rem 0.85rem calc(5.6rem + env(safe-area-inset-bottom)); }
 .lead { color: var(--muted); margin: 0 0 0.7rem; line-height: 1.45; font-size: 0.9rem; }
 .panel { display: none; }
 .panel.on { display: block; overflow: visible; animation: rise 0.45s ease both; }
@@ -142,20 +143,19 @@ table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 td { padding: 0.45rem 0; border-bottom: 1px solid rgba(212, 180, 131, 0.16); vertical-align: top; }
 td:last-child { text-align: right; color: var(--muted); }
 nav {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 2;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 4;
   width: min(460px, 100%); display: grid; grid-template-columns: repeat(7, 1fr);
-  background: rgba(10, 8, 14, 0.92); border-top: 1px solid var(--line);
-  backdrop-filter: blur(16px);
-  padding: 0.12rem 0.1rem calc(0.16rem + env(safe-area-inset-bottom));
+  background: #07060d; border-top: 1px solid var(--line);
+  padding: 0.35rem 0.08rem calc(0.45rem + env(safe-area-inset-bottom));
 }
 nav button {
   background: transparent; border: 0; color: var(--muted);
-  display: flex; flex-direction: column; align-items: center; gap: 0.02rem;
-  font-size: 0.52rem; min-height: 2.45rem; padding: 0.08rem 0.02rem; line-height: 1.05;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+  font-size: 0.68rem; min-height: 3.7rem; padding: 0.15rem 0.02rem; line-height: 1.05;
 }
-nav button svg { width: 1rem; height: 1rem; }
+nav button svg { width: 1.7rem; height: 1.7rem; }
 nav button.on { color: var(--gold); }
-nav button span { max-width: 100%; text-align: center; }
+nav button span { max-width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wheel { width: 100%; height: auto; display: block; }
 .wheel text { font-family: Literata, "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; fill: #efe6d4; }
 .chart { display: block; margin: 0.45rem 0; padding: 0.6rem 0.65rem 0.75rem; overflow: visible; }
@@ -175,10 +175,7 @@ nav button span { max-width: 100%; text-align: center; }
 .deck { display: flex; justify-content: center; gap: 0.7rem; margin: 0.4rem 0 0.9rem; }
 .back {
   width: 4.6rem; aspect-ratio: 2 / 3.15; border-radius: 0.7rem; border: 1px solid var(--gold);
-  background:
-    radial-gradient(circle at 50% 42%, rgba(212,180,131,0.35), transparent 46%),
-    repeating-linear-gradient(45deg, rgba(212,180,131,0.16) 0 2px, transparent 2px 7px),
-    #120e16;
+  background: #120e16 center/cover no-repeat;
   display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.2rem;
   transform: rotate(calc((var(--d) - 1) * 7deg));
   box-shadow: 0 10px 24px rgba(0,0,0,0.35);
@@ -187,17 +184,11 @@ nav button span { max-width: 100%; text-align: center; }
 .tarot { flex: 0 0 9.4rem; margin: 0; }
 .tarot.solo { width: 11.5rem; flex: none; margin: 0.2rem auto 0; }
 .tarot-face {
-  aspect-ratio: 2 / 3.15; border-radius: 0.85rem; border: 1px solid var(--gold);
-  background:
-    linear-gradient(180deg, rgba(212,180,131,0.16), transparent 28%),
-    radial-gradient(circle at 50% 38%, rgba(96, 52, 128, 0.45), #120e18 70%);
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 0.45rem 0.35rem 0.55rem; box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+  width: 100%; aspect-ratio: 2 / 3.45; object-fit: cover; border-radius: 0.55rem;
+  border: 1px solid var(--gold); display: block; background: #1a140c;
 }
-.tarot .corner { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--gold); align-self: flex-start; }
-.tarot .corner.end { align-self: flex-end; }
-.tarot .mark { width: 4.4rem; height: 4.4rem; color: var(--gold); }
-.tarot.rev .mark { transform: rotate(180deg); }
+.tarot .corner { display: none; }
+.tarot.rev .tarot-face { transform: rotate(180deg); }
 .tarot figcaption { margin: 0.45rem 0 0; text-align: center; font-size: 0.78rem; }
 #veil {
   position: fixed; inset: 0; z-index: 6; background: rgba(7, 6, 13, 0.78);
@@ -266,13 +257,13 @@ nav button span { max-width: 100%; text-align: center; }
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.6.5";
+const APP = "1.6.6";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
     leadNatal:"Положения планет и, при полном доступе, письменная расшифровка.", leadChar:"Девять качеств от силы воли до памяти и восемь линий. Без сетки и без счёта цифр.",
     leadHoro:"Четыре темы, у каждой оценка из десяти. Неделя, месяц и год открываются с полным доступом.", leadBio:"Три цикла: тело, чувства и ум.", leadTarot:"Карта дня принадлежит этому аккаунту. Расклад недели — с полным доступом.",
     leadProfile:"Дата, время и город. Код аккаунта RuStore уходит на сайт сам.",
-    run:"Рассчитать", dayCard:"Карта дня", week:"Расклад недели", copy:"Скопировать код", copied:"Код скопирован",
+    run:"Рассчитать", fillProfile:"Заполнить профиль", needProfile:"Нет даты, времени и города. Заполните профиль — расчёт пойдёт сам.", dayCard:"Карта дня", week:"Расклад недели", copy:"Скопировать код", copied:"Код скопирован",
     birth:"Дата рождения", time:"Время", tz:"Часовой пояс", city:"Город или адрес", here:"Моё место", find:"Найти город",
     lat:"Широта", lon:"Долгота", coordsHint:"Координаты — если город не нашёлся. Можно оставить пустыми.",
     needDate:"Нужна дата рождения.", needCity:"Укажите город рождения.", noCity:"Такой город не нашёлся.", fail:"Сервер не ответил.", working:"Смотрю небо…",
@@ -292,7 +283,7 @@ const UI = {
     leadNatal:"Положення планет і, за повного доступу, письмове розшифрування.", leadChar:"Дев’ять якостей від сили волі до пам’яті і вісім ліній. Без сітки і без лічби цифр.",
     leadHoro:"Чотири теми, у кожної оцінка з десяти. Тиждень, місяць і рік відкриваються з повним доступом.", leadBio:"Три цикли: тіло, почуття і розум.", leadTarot:"Карта дня належить цьому обліковому запису. Розклад тижня — з повним доступом.",
     leadProfile:"Дата, час і місто. Код облікового запису RuStore іде на сайт сам.",
-    run:"Розрахувати", dayCard:"Карта дня", week:"Розклад тижня", copy:"Скопіювати код", copied:"Код скопійовано",
+    run:"Розрахувати", fillProfile:"Заповнити профіль", needProfile:"Немає дати, часу і міста. Заповніть профіль — розрахунок піде сам.", dayCard:"Карта дня", week:"Розклад тижня", copy:"Скопіювати код", copied:"Код скопійовано",
     birth:"Дата народження", time:"Час", tz:"Часовий пояс", city:"Місто або адреса", here:"Моє місце", find:"Знайти місто",
     lat:"Широта", lon:"Довгота", coordsHint:"Координати — якщо місто не знайшлося. Можна лишити порожніми.",
     needDate:"Потрібна дата народження.", needCity:"Вкажіть місто народження.", noCity:"Таке місто не знайшлося.", fail:"Сервер не відповів.", working:"Дивлюся небо…",
@@ -312,7 +303,7 @@ const UI = {
     leadNatal:"Палажэнні планет і, пры поўным доступе, пісьмовая расшыфроўка.", leadChar:"Дзевяць якасцей ад сілы волі да памяці і восем ліній. Без сеткі і без ліку лічбаў.",
     leadHoro:"Чатыры тэмы, у кожнай адзнака з дзесяці. Тыдзень, месяц і год адкрываюцца з поўным доступам.", leadBio:"Тры цыклы: цела, пачуцці і розум.", leadTarot:"Карта дня належыць гэтаму ўліковаму запісу. Расклад тыдня — з поўным доступам.",
     leadProfile:"Дата, час і горад. Код уліковага запісу RuStore сыходзіць на сайт сам.",
-    run:"Разлічыць", dayCard:"Карта дня", week:"Расклад тыдня", copy:"Скапіяваць код", copied:"Код скапіяваны",
+    run:"Разлічыць", fillProfile:"Запоўніць профіль", needProfile:"Няма даты, часу і горада. Запоўніце профіль — разлік пойдзе сам.", dayCard:"Карта дня", week:"Расклад тыдня", copy:"Скапіяваць код", copied:"Код скапіяваны",
     birth:"Дата нараджэння", time:"Час", tz:"Часавы пояс", city:"Горад ці адрас", here:"Маё месца", find:"Знайсці горад",
     lat:"Шырата", lon:"Даўгата", coordsHint:"Каардынаты — калі горад не знайшоўся. Можна пакінуць пустымі.",
     needDate:"Патрэбная дата нараджэння.", needCity:"Пазначце горад нараджэння.", noCity:"Такі горад не знайшоўся.", fail:"Сервер не адказаў.", working:"Гляджу неба…",
@@ -332,7 +323,7 @@ const UI = {
     leadNatal:"Planet positions and, with full access, the written reading.", leadChar:"Nine qualities from willpower through memory, then eight lines. No grid and no digit counts.",
     leadHoro:"Four themes, each scored out of ten. Week, month and year open with full access.", leadBio:"Three cycles: body, feeling and mind.", leadTarot:"The card of the day belongs to this account. The weekly spread needs full access.",
     leadProfile:"Date, time and city. The RuStore account code is sent to the site by itself.",
-    run:"Calculate", dayCard:"Card of the day", week:"Weekly spread", copy:"Copy code", copied:"Code copied",
+    run:"Calculate", fillProfile:"Fill in the profile", needProfile:"Date, time and city are missing. Fill in the profile and the reading starts by itself.", dayCard:"Card of the day", week:"Weekly spread", copy:"Copy code", copied:"Code copied",
     birth:"Birth date", time:"Time", tz:"Timezone", city:"City or address", here:"My place", find:"Find the city",
     lat:"Latitude", lon:"Longitude", coordsHint:"Coordinates, if the city is not found. They can stay empty.",
     needDate:"A birth date is required.", needCity:"Enter the city of birth.", noCity:"That city was not found.", fail:"The server did not answer.", working:"Reading the sky…",
@@ -356,6 +347,7 @@ const EXTRA = {
     leadZodiac:"Двенадцать знаков. Солнце подсвечено по дате рождения. Личная строка открывается отдельно.",
     lockedZodiac:"Личная строка знака откроется, когда администратор включит этот раздел для аккаунта RuStore.",
     sent:"Этот код — аккаунт RuStore, не телефон. На другом аппарате тот же аккаунт вернёт выданные права.",
+    fillProfile:"Заполнить профиль",
     webAccount:"В установленном приложении код читается из аккаунта RuStore и уходит на ип-ермаков.рф сам. Тот же аккаунт на другом телефоне возвращает выданные разделы. Здесь расчёт идёт без кода." },
   uk: { bio:"Ритми", zodiac:"Знаки", adLabel:"Реклама", next:"Далі",
     leadNatal:"Коло показує положення планет. Письмове розшифрування відкривається окремо.",
@@ -363,6 +355,7 @@ const EXTRA = {
     leadZodiac:"Дванадцять знаків. Сонце підсвічене за датою народження. Особистий рядок відкривається окремо.",
     lockedZodiac:"Особистий рядок знака відкриється, коли адміністратор увімкне цей розділ для облікового запису RuStore.",
     sent:"Цей код — обліковий запис RuStore, не телефон. На іншому апараті той самий обліковий запис поверне видані права.",
+    fillProfile:"Заповнити профіль",
     webAccount:"У встановленому застосунку код читається з облікового запису RuStore і йде на ип-ермаков.рф сам. Той самий обліковий запис на іншому телефоні повертає видані розділи. Тут розрахунок іде без коду." },
   be: { bio:"Рытмы", zodiac:"Знакі", adLabel:"Рэклама", next:"Далей",
     leadNatal:"Круг паказвае палажэнні планет. Пісьмовая расшыфроўка адкрываецца асобна.",
@@ -370,6 +363,7 @@ const EXTRA = {
     leadZodiac:"Дванаццаць знакаў. Сонца падсветленае па даце нараджэння. Асабісты радок адкрываецца асобна.",
     lockedZodiac:"Асабісты радок знака адкрыецца, калі адміністратар уключыць гэты раздзел для ўліковага запісу RuStore.",
     sent:"Гэты код — уліковы запіс RuStore, не тэлефон. На іншым апараце той самы ўліковы запіс верне выдадзеныя правы.",
+    fillProfile:"Запоўніць профіль",
     webAccount:"У ўсталяванай праграме код чытаецца з уліковага запісу RuStore і сыходзіць на ип-ермаков.рф сам. Той самы ўліковы запіс на іншым тэлефоне вяртае выдадзеныя раздзелы. Тут разлік ідзе без кода." },
   en: { bio:"Rhythms", zodiac:"Signs", adLabel:"Notice", next:"Continue",
     leadNatal:"The wheel shows the planet positions. The written reading opens on its own.",
@@ -377,6 +371,7 @@ const EXTRA = {
     leadZodiac:"Twelve signs. The Sun is marked from the birth date. The personal line opens on its own.",
     lockedZodiac:"The personal sign line opens when an administrator turns that section on for the RuStore account.",
     sent:"This code is the RuStore account, not the phone. The same account on another device brings the grants back.",
+    fillProfile:"Fill in the profile",
     webAccount:"In the installed app the code is read from the RuStore account and sent to ип-ермаков.рф by itself. The same account on another phone brings the granted sections back. This preview calculates without a code." }
 };
 Object.keys(EXTRA).forEach(code => Object.assign(UI[code], EXTRA[code]));
@@ -569,10 +564,14 @@ function tarotMark(id) {
   if (suit === "pentacles") return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18" fill="none" stroke="#e7c27a" stroke-width="2"/><path d="M32 16l4 12h12l-10 7 4 12-10-7-10 7 4-12-10-7h12z" fill="#e7c27a"/></svg>`;
   return `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18" fill="none" stroke="#e7c27a" stroke-width="1.4"/><path d="M32 14l3.2 10.2L46 28l-8.4 6.4L40.4 46 32 39.2 23.6 46l2.8-11.6L18 28l10.8-3.8z" fill="#e7c27a"/></svg>`;
 }
+function cardFile(id) {
+  const key = String(id || "major_00");
+  return "cards/" + key + ".webp";
+}
 function tarotFigure(card, solo) {
-  const corner = tarotCorner(card.id);
   const title = card.position_name ? card.position_name : (card.name || "");
-  return `<figure class="tarot${card.reversed ? " rev" : ""}${solo ? " solo" : ""}"><div class="tarot-face"><span class="corner">${esc(corner)}</span>${tarotMark(card.id)}<span class="corner end">${esc(corner)}</span></div><figcaption>${esc(title)}</figcaption></figure>`;
+  const name = card.name || title || "";
+  return `<figure class="tarot${card.reversed ? " rev" : ""}${solo ? " solo" : ""}"><img class="tarot-face" src="${cardFile(card.id)}" alt="${esc(name)}"></img><figcaption>${esc(title)}</figcaption></figure>`;
 }
 function tarotBlock(card) {
   const text = card.description ? `<p>${esc(card.description)}</p>` : "";
@@ -585,7 +584,7 @@ function spreadBlock(list) {
   return `<div class="card"><div class="tarot-row">${faces}</div>${texts}</div>`;
 }
 function deckRow() {
-  return `<div class="deck" aria-hidden="true"><div class="back" style="--d:0"><span>✦</span></div><div class="back" style="--d:1"><span>☽</span></div><div class="back" style="--d:2"><span>☉</span></div></div>`;
+  return `<div class="deck" aria-hidden="true"><div class="back" style="--d:0;background-image:url('cards/back.webp')"></div><div class="back" style="--d:1;background-image:url('cards/back.webp')"></div><div class="back" style="--d:2;background-image:url('cards/back.webp')"></div></div>`;
 }
 function maybeVeil(next) {
   if (!veilReady) return;
@@ -916,7 +915,7 @@ function paintChrome() {
   document.getElementById("adText").textContent = promo.text || dict.ad;
   document.getElementById("ad").hidden = !(promo.context && !fullAccess());
   const labels = { natal:"natal", character:"character", horoscope:"horo", bio:"bio", tarot:"tarot", zodiac:"zodiac", profile:"profile" };
-  document.getElementById("nav").innerHTML = TABS.map(([id, d]) => `<button type="button" data-tab="${id}" class="${tab === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${d}"/></svg><span>${esc(dict[labels[id]] || id)}</span></button>`).join("");
+  document.getElementById("nav").innerHTML = TABS.map(([id, d]) => `<button type="button" data-tab="${id}" class="${tab === id ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${d}"/></svg><span>${esc(dict[labels[id]] || id)}</span></button>`).join("");
 }
 function field(name, label, type, value) {
   return `<div class="field"><label for="${name}">${esc(label)}</label><input id="${name}" name="${name}" type="${type}" value="${esc(value)}" autocomplete="off"></div>`;
@@ -945,14 +944,24 @@ function rustoreCard() {
   }
   return `<div class="card"><h3>${esc(t("account"))}</h3><div class="code">${esc(state.device_code)}</div><p>${esc(t("sent"))}</p><button class="btn ghost" id="copy" type="button">${esc(t("copy"))}</button></div>`;
 }
+function profileReady() {
+  const time = String(state.birth_time || "");
+  const city = String(state.city || "").trim();
+  return !!(state.birth_date && time.length >= 4 && (city || hasCoords()));
+}
+function askProfile() {
+  return `<p class="lead">${esc(t("needProfile"))}</p><button class="btn" id="gotoProfile" type="button">${esc(t("fillProfile"))}</button>`;
+}
 function renderForm() {
   const langs = [["ru","Русский"],["uk","Українська"],["be","Беларуская"],["en","English"]];
+  const ready = profileReady();
+  const periods = `<div class="seg">${PERIODS.map(([id, key]) => `<button type="button" data-period="${id}" class="${period === id ? "on" : ""}">${esc(t(key))}</button>`).join("")}</div>`;
   const panels = {
-    natal: `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}${wheelBlock()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
-    character: `<p class="lead">${esc(t("leadChar"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
-    horoscope: `<p class="lead">${esc(t("leadHoro"))}</p>${profileLine()}<div class="seg">${PERIODS.map(([id, key]) => `<button type="button" data-period="${id}" class="${period === id ? "on" : ""}">${esc(t(key))}</button>`).join("")}</div><button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
-    bio: `<p class="lead">${esc(t("leadBio"))}</p>${profileLine()}<button class="btn" id="go" type="button">${esc(t("run"))}</button>`,
-    tarot: `<p class="lead">${esc(t("leadTarot"))}</p>${deckRow()}<div class="row"><button class="btn" id="day" type="button">${esc(t("dayCard"))}</button><button class="btn ghost" id="week" type="button">${esc(t("week"))}</button></div>`,
+    natal: ready ? `<p class="lead">${esc(t("leadNatal"))}</p>${profileLine()}${wheelBlock()}` : askProfile(),
+    character: ready ? `<p class="lead">${esc(t("leadChar"))}</p>${profileLine()}` : askProfile(),
+    horoscope: ready ? `<p class="lead">${esc(t("leadHoro"))}</p>${profileLine()}${periods}` : askProfile(),
+    bio: ready ? `<p class="lead">${esc(t("leadBio"))}</p>${profileLine()}` : askProfile(),
+    tarot: ready ? `<p class="lead">${esc(t("leadTarot"))}</p>` : askProfile(),
     zodiac: zodiacPanel(),
     profile: `<p class="lead">${esc(t("leadProfile"))}</p>
       <div class="row">${field("birth_date", t("birth"), "date", state.birth_date)}${field("birth_time", t("time"), "time", state.birth_time.slice(0,5))}</div>
@@ -1042,29 +1051,68 @@ async function ensurePlace() {
     return false;
   }
 }
-async function run(kind) {
+let job = 0;
+function settle(token) {
+  if (token !== job) return;
+  renderForm();
+  paintChrome();
+}
+async function run(kind, token, here) {
+  const mine = token == null ? ++job : token;
   readInputs();
-  if (!state.birth_date && kind !== "tarotday" && kind !== "tarotweek") { showError(t("needDate")); return; }
-  const button = document.getElementById("go") || document.getElementById("day") || document.getElementById("week");
-  if (button) { button.disabled = true; button.textContent = t("working"); }
+  if (!profileReady() && kind !== "tarotday" && kind !== "tarotweek") {
+    showError(t("needProfile"));
+    return;
+  }
   document.getElementById("out").innerHTML = "";
   document.getElementById("error").hidden = true;
+  document.getElementById("status").textContent = t("working");
   try {
     if (kind === "natal" || kind === "horoscope") {
       const placed = await ensurePlace();
-      if (!placed) return;
+      if (!placed || mine !== job) return;
     }
+    if (here && tab !== here) return;
     const path = { natal:"natal", character:"psychomatrix", horoscope:"horoscope", bio:"biorhythm", tarotday:"tarot/day", tarotweek:"tarot/week", access:"access" }[kind];
     const extra = kind === "horoscope" ? { period } : {};
     const data = await api(path, extra);
+    if (mine !== job || (here && tab !== here)) return;
     renderResult(data, kind.startsWith("tarot") ? "tarot" : kind);
   } catch (error) {
+    if (mine !== job) return;
     const timedOut = error && (error.name === "TimeoutError" || error.name === "AbortError");
     showError(timedOut ? t("fail") : (error && error.message ? error.message : t("fail")));
   } finally {
-    renderForm();
-    paintChrome();
+    settle(mine);
   }
+}
+async function runTarot(token, here) {
+  document.getElementById("out").innerHTML = "";
+  document.getElementById("error").hidden = true;
+  document.getElementById("status").textContent = t("working");
+  try {
+    const day = await api("tarot/day");
+    if (token !== job || tab !== here) return;
+    renderResult(day, "tarot");
+    const week = await api("tarot/week");
+    if (token !== job || tab !== here) return;
+    renderResult(week, "tarot");
+  } catch (error) {
+    if (token !== job) return;
+    const timedOut = error && (error.name === "TimeoutError" || error.name === "AbortError");
+    showError(timedOut ? t("fail") : (error && error.message ? error.message : t("fail")));
+  } finally {
+    settle(token);
+  }
+}
+function autoRun() {
+  if (!profileReady() || tab === "profile" || tab === "zodiac") return;
+  const mine = ++job;
+  const here = tab;
+  const scroller = document.querySelector("main");
+  if (scroller) scroller.scrollTop = 0;
+  if (here === "tarot") runTarot(mine, here);
+  else run(here, mine, here);
 }
 async function showSuggest(query) {
   const box = document.getElementById("suggest");
@@ -1122,10 +1170,11 @@ document.body.addEventListener("click", event => {
     document.getElementById("error").hidden = true;
     renderForm();
     paintChrome();
+    autoRun();
     return;
   }
   const periodButton = event.target.closest("[data-period]");
-  if (periodButton) { period = periodButton.dataset.period; renderForm(); return; }
+  if (periodButton) { period = periodButton.dataset.period; renderForm(); autoRun(); return; }
   const placeButton = event.target.closest("[data-place]");
   if (placeButton) {
     const list = (document.getElementById("suggest") || {})._places || [];
@@ -1171,7 +1220,7 @@ document.body.addEventListener("click", event => {
   }
 });
 document.body.addEventListener("change", event => {
-  if (event.target.id === "lang") { readInputs(); renderForm(); paintChrome(); }
+  if (event.target.id === "lang") { readInputs(); renderForm(); paintChrome(); autoRun(); }
   else readInputs();
 });
 document.body.addEventListener("input", event => {
@@ -1189,6 +1238,7 @@ paintSky();
 renderForm();
 paintChrome();
 veilReady = true;
+autoRun();
 bindAccount().then(() => { booted = true; paintChrome(); if (tab === "profile") renderForm(); return syncAccess(); });
 </script>
 </body>
