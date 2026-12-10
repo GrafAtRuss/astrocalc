@@ -12,11 +12,13 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -55,7 +57,19 @@ public class MainActivity extends Activity {
                 callback.invoke(origin, true, false);
             }
         });
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                hideSystemBars();
+            }
+        });
+        web.setOnSystemUiVisibilityChangeListener(visibility -> {
+            if ((visibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) == 0) {
+                web.post(this::hideSystemBars);
+            }
+        });
         setContentView(web);
+        hideSystemBars();
         web.loadUrl("file:///android_asset/www/index.html");
     }
 
@@ -69,6 +83,12 @@ public class MainActivity extends Activity {
 
     private void hideSystemBars() {
         Window window = getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(params);
+        }
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false);
             WindowInsetsController controller = window.getInsetsController();
@@ -76,7 +96,6 @@ public class MainActivity extends Activity {
                 controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
                 controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             }
-            return;
         }
         window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -90,6 +109,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        hideSystemBars();
         if (web != null) {
             web.evaluateJavascript("window.onRustoreResume&&window.onRustoreResume()", null);
         }
@@ -118,7 +138,7 @@ public class MainActivity extends Activity {
                 connection.setRequestMethod(verb);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.6.2");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.6.3");
                 if (token != null && !token.isEmpty()) {
                     connection.setRequestProperty("X-Joomla-Token", token);
                 }
@@ -161,7 +181,7 @@ public class MainActivity extends Activity {
                 connection.setConnectTimeout(6000);
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.6.2 (https://xn----8sbgknpmsdm.xn--p1ai)");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.6.3 (https://xn----8sbgknpmsdm.xn--p1ai)");
                 int status = connection.getResponseCode();
                 if (status >= 400) {
                     return "{\"places\":[]}";
