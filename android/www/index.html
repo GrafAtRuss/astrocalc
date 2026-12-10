@@ -257,7 +257,7 @@ button.sign, .sign {
 <div class="toast" id="toast"></div>
 <script>
 const SITE = "https://xn----8sbgknpmsdm.xn--p1ai";
-const APP = "1.7.1";
+const APP = "1.7.2";
 const UI = {
   ru: { brand:"Астрокалькулятор", kicker:"небо · карта · путь", natal:"Натал", character:"Характер", horo:"Гороскоп", bio:"Биоритмы", tarot:"Таро", profile:"Профиль",
     leadNatal:"Круг и положения открыты. Расшифровка — отдельные блоки: общий, любовь, работа, здоровье, долгий фон и связи.", leadChar:"Девять качеств и восемь линий, каждое своим блоком. Без сетки и без счёта цифр.",
@@ -1062,15 +1062,17 @@ function renderResult(data, kind) {
     out.insertAdjacentHTML("beforeend", cards(data.traits));
   }
   if (kind === "horoscope") {
-    const sign = currentSign();
-    const name = (data && data.sign_name) || langName(sign.name);
-    let text = "";
-    if (Array.isArray(data.categories) && data.categories.length) {
-      text = data.categories.filter(item => item && !item.locked && String(item.text || "").trim()).map(item => String(item.text).trim()).join("\n\n");
+    const items = Array.isArray(data.categories) ? data.categories.filter(item => item && (item.title || item.text || item.locked)) : [];
+    if (!items.length) {
+      out.insertAdjacentHTML("beforeend", blockCard(t("horo"), data.horoscope || data.lock || t("lockedBlock"), !(data && data.horoscope)));
+      return;
     }
-    if (!text && data && data.horoscope && !data.locked) text = String(data.horoscope);
-    if (!text) text = data && data.lock ? data.lock : t("lockedBlock");
-    out.insertAdjacentHTML("beforeend", blockCard(t("horo") + " · " + name, text, false));
+    items.forEach(item => {
+      const score = Math.max(0, Math.min(10, Number(item.score) || 0));
+      const parts = String(item.text || "").split(/\n\n+/).filter(Boolean);
+      const body = item.locked || !parts.length ? `<p>${esc(t("lockedBlock"))}</p>` : parts.map(part => `<p>${esc(part)}</p>`).join("");
+      out.insertAdjacentHTML("beforeend", `<article class="card block"><div class="score-top"><h3>${esc(item.title || "")}</h3><strong>${score} ${esc(t("score"))}</strong></div><div class="bar"><span style="--w:${score * 10}%"></span></div>${body}</article>`);
+    });
   }
   if (kind === "bio") {
     if (data.summary) out.insertAdjacentHTML("beforeend", `<article class="card"><p>${esc(data.summary)}</p></article>`);

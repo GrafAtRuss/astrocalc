@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
                 connection.setRequestMethod(verb);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.7.1");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.7.2");
                 if (token != null && !token.isEmpty()) {
                     connection.setRequestProperty("X-Joomla-Token", token);
                 }
@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
                 connection.setConnectTimeout(6000);
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("User-Agent", "Astrocalc/1.7.1 (https://xn----8sbgknpmsdm.xn--p1ai)");
+                connection.setRequestProperty("User-Agent", "Astrocalc/1.7.2 (https://xn----8sbgknpmsdm.xn--p1ai)");
                 int status = connection.getResponseCode();
                 if (status >= 400) {
                     return "{\"places\":[]}";
