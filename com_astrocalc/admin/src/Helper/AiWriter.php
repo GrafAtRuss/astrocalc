@@ -38,18 +38,28 @@ class AiWriter
                 }
             }
 
+            if ($choice['provider'] === 'gigachat') {
+                $listed = AiClient::gigachatModelIds($data);
+
+                if (!empty($listed['ok']) && !in_array($choice['model'], $listed['ids'], true)) {
+                    return $chart;
+                }
+            }
+
             $prompt = self::natalPrompt($chart, $spoken);
             $result = AiClient::complete($data, $choice['provider'], $choice['model'], self::SYSTEM, $prompt);
             $sections = $result['ok'] ? self::parse($result['text'], ['general', 'love', 'work', 'health', 'background', 'links']) : null;
 
             if ($sections === null) {
-                Store::natalPut($key, $spoken, [
-                    'version' => 1,
-                    'provider' => $choice['provider'],
-                    'model' => $choice['model'],
-                    'sections' => [],
-                    'error_at' => time(),
-                ]);
+                if (!AiClient::isModelError((string) ($result['error'] ?? ''))) {
+                    Store::natalPut($key, $spoken, [
+                        'version' => 1,
+                        'provider' => $choice['provider'],
+                        'model' => $choice['model'],
+                        'sections' => [],
+                        'error_at' => time(),
+                    ]);
+                }
 
                 return $chart;
             }

@@ -155,16 +155,23 @@ return new class () implements InstallerScriptInterface {
             return;
         }
 
-        $canonical = 'https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml';
+        $sources = [
+            'https://raw.githubusercontent.com/GrafAtRuss/astrocalc/main/updates/astrocalc.xml',
+            'https://cdn.jsdelivr.net/gh/GrafAtRuss/astrocalc@main/updates/astrocalc.xml',
+        ];
         $body = '';
         $context = stream_context_create([
             'http' => ['timeout' => 8],
             'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
         ]);
-        $fetched = @file_get_contents($canonical, false, $context);
 
-        if (is_string($fetched) && str_contains($fetched, '<updates')) {
-            $body = $fetched;
+        foreach ($sources as $canonical) {
+            $fetched = @file_get_contents($canonical, false, $context);
+
+            if (is_string($fetched) && str_contains($fetched, '<updates')) {
+                $body = $fetched;
+                break;
+            }
         }
 
         if ($body === '') {
@@ -177,10 +184,10 @@ return new class () implements InstallerScriptInterface {
 		<element>pkg_astrocalc</element>
 		<type>package</type>
 		<client>site</client>
-		<version>1.8.0</version>
+		<version>1.8.1</version>
 		<infourl title="Astro Calculator">https://github.com/GrafAtRuss/astrocalc</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.8.0/pkg_astrocalc-1.8.0-j4-j6.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.8.1/pkg_astrocalc-1.8.1-j4-j6.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>stable</tag>

@@ -49,6 +49,12 @@ class AiJob
         }
 
         $choice = AiCatalog::choice('horoscope', $data);
+        $blocked = self::unavailableModel($data, $choice);
+
+        if ($blocked !== null) {
+            return $blocked + ['period' => $period];
+        }
+
         $jobs = self::jobs();
         $pending = [];
 
@@ -62,7 +68,7 @@ class AiJob
                     && !empty($state['ai'])
                     && ($state['provider'] ?? '') === $choice['provider']
                     && ($state['model'] ?? '') === $choice['model'];
-                $cool = (int) ($state['ai_error_at'] ?? 0) > time() - 900;
+                $cool = self::cooling($state);
 
                 if (!$fresh && !$cool) {
                     $pending[] = $job;
@@ -113,12 +119,17 @@ class AiJob
                 }
 
                 $failed++;
+                $jobError = (string) ($results[$id]['error'] ?? 'empty');
 
                 if ($error === '') {
-                    $error = (string) ($results[$id]['error'] ?? 'empty');
+                    $error = $jobError;
                 }
 
-                ForecastHelper::storeBank($payloads[$id], $error);
+                ForecastHelper::storeBank($payloads[$id], $jobError);
+
+                if (AiClient::isModelError($jobError)) {
+                    break 2;
+                }
             }
         }
 
@@ -165,7 +176,7 @@ class AiJob
                 && !empty($state['ai'])
                 && ($state['provider'] ?? '') === $choice['provider']
                 && ($state['model'] ?? '') === $choice['model'];
-            $cool = (int) ($state['ai_error_at'] ?? 0) > time() - 900;
+            $cool = self::cooling($state);
 
             if (!$fresh && !$cool) {
                 $count++;
@@ -227,6 +238,45 @@ class AiJob
         }
 
         return (int) ($state['offset'] ?? 0);
+    }
+
+    private static function unavailableModel(array $data, array $choice): ?array
+    {
+        if (($choice['provider'] ?? '') !== 'gigachat') {
+            return null;
+        }
+
+        $listed = AiClient::gigachatModelIds($data);
+
+        if (empty($listed['ok'])) {
+            return null;
+        }
+
+        $model = (string) ($choice['model'] ?? '');
+        $ids = is_array($listed['ids'] ?? null) ? $listed['ids'] : [];
+
+        if ($model !== '' && in_array($model, $ids, true)) {
+            return null;
+        }
+
+        return [
+            'ok' => false,
+            'written' => 0,
+            'failed' => 0,
+            'skipped' => 0,
+            'remaining' => 0,
+            'detail' => $model . '|' . implode(', ', $ids),
+            'state' => 'model',
+        ];
+    }
+
+    private static function cooling(array $state): bool
+    {
+        if (AiClient::isModelError((string) ($state['ai_error'] ?? ''))) {
+            return false;
+        }
+
+        return (int) ($state['ai_error_at'] ?? 0) > time() - 900;
     }
 
     private static function emptyResult(string $period, string $state): array

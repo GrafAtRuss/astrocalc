@@ -6,12 +6,12 @@
 		<element>pkg_astrocalc</element>
 		<type>package</type>
 		<client>site</client>
-		<version>1.8.0</version>
+		<version>1.8.1</version>
 		<infourl title="Astro Calculator">https://github.com/GrafAtRuss/astrocalc</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.8.0/pkg_astrocalc-1.8.0-j4-j6.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.8.1/pkg_astrocalc-1.8.1-j4-j6.zip</downloadurl>
 		</downloads>
-		<sha256>d5c642db04e14e2ca6b3d2fc8247593f0548d2495d4c5fbf5a1e05f2638e2439</sha256>
+		<sha256>820774e558f306625bb425e72de63370c08d618c5bca1c13964a6d1b6bced1fd</sha256>
 		<tags>
 			<tag>stable</tag>
 		</tags>

@@ -53,7 +53,7 @@ class AiClient
                 $requests[$item['id']] = self::yandexRequest($data, $model, $item['system'], $item['user'], $temperature, $maxTokens);
             }
 
-            return self::multi($requests, $concurrency, true, 'yandex');
+            return self::annotateModel(self::multi($requests, $concurrency, true, 'yandex'), $model);
         }
 
         $token = self::gigachatToken($data, $verify);
@@ -68,7 +68,109 @@ class AiClient
             $requests[$item['id']] = self::gigachatRequest((string) $token['token'], $model, $item['system'], $item['user'], $temperature, $verify);
         }
 
-        return self::multi($requests, $concurrency, $verify, 'gigachat');
+        return self::annotateModel(self::multi($requests, $concurrency, $verify, 'gigachat'), $model);
+    }
+
+    public static function isModelError(string $error): bool
+    {
+        $error = strtolower($error);
+
+        return str_contains($error, 'no such model')
+            || str_contains($error, 'unknown model')
+            || str_contains($error, 'model not found')
+            || str_contains($error, 'model_not_found');
+    }
+
+    public static function gigachatModelIds(array $data): array
+    {
+        if (!AiCatalog::hasCredentials('gigachat', $data) || !function_exists('curl_init')) {
+            return ['ok' => false, 'ids' => [], 'error' => 'no_key'];
+        }
+
+        $key = self::basicKey((string) ($data['ai_gigachat_key'] ?? ''));
+        $scope = (string) ($data['ai_gigachat_scope'] ?? 'GIGACHAT_API_PERS');
+        $cached = self::readModels($key, $scope);
+
+        if ($cached !== null) {
+            return ['ok' => true, 'ids' => $cached, 'error' => ''];
+        }
+
+        $verify = ($data['ai_gigachat_verify'] ?? '1') !== '0';
+        $token = self::gigachatToken($data, $verify);
+
+        if ($token['ok'] !== true) {
+            return ['ok' => false, 'ids' => [], 'error' => (string) ($token['error'] ?? 'oauth')];
+        }
+
+        $response = self::get(
+            'https://api.giga.chat/v1/models',
+            [
+                'Accept: application/json',
+                'Authorization: Bearer ' . $token['token'],
+            ],
+            $verify,
+            20
+        );
+
+        if ($response['ok'] !== true) {
+            return ['ok' => false, 'ids' => [], 'error' => (string) $response['error']];
+        }
+
+        $json = json_decode($response['body'], true);
+        $rows = is_array($json) ? ($json['data'] ?? $json['models'] ?? []) : [];
+        $ids = [];
+
+        if (is_array($rows)) {
+            foreach ($rows as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+
+                $id = trim((string) ($row['id'] ?? ''));
+                $type = strtolower((string) ($row['type'] ?? ''));
+
+                if ($id === '' || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $id)) {
+                    continue;
+                }
+
+                if ($type === 'embedder' || $type === 'embedding' || $type === 'embeddings' || stripos($id, 'embed') !== false) {
+                    continue;
+                }
+
+                $ids[] = $id;
+            }
+        }
+
+        $ids = array_values(array_unique($ids));
+
+        if ($ids === []) {
+            return ['ok' => false, 'ids' => [], 'error' => 'empty'];
+        }
+
+        self::writeModels($key, $scope, $ids);
+
+        return ['ok' => true, 'ids' => $ids, 'error' => ''];
+    }
+
+    private static function annotateModel(array $rows, string $model): array
+    {
+        if ($model === '') {
+            return $rows;
+        }
+
+        foreach ($rows as $id => $row) {
+            if (!empty($row['ok'])) {
+                continue;
+            }
+
+            $error = (string) ($row['error'] ?? '');
+
+            if ($error !== '' && stripos($error, $model) === false && self::isModelError($error)) {
+                $rows[$id]['error'] = self::clip($error . ' (' . $model . ')');
+            }
+        }
+
+        return $rows;
     }
 
     private static function failAll(array $items, string $error): array
@@ -134,7 +236,7 @@ class AiClient
     private static function gigachatRequest(string $token, string $model, string $system, string $user, float $temperature, bool $verify): array
     {
         return [
-            'url' => 'https://gigachat.devices.sberbank.ru/api/v1/chat/completions',
+            'url' => 'https://api.giga.chat/v1/chat/completions',
             'headers' => [
                 'Content-Type: application/json',
                 'Accept: application/json',
@@ -182,6 +284,30 @@ class AiClient
     {
         $ch = curl_init($url);
         curl_setopt_array($ch, self::options($headers, $body, $verify, $timeout));
+        $raw = curl_exec($ch);
+        $error = curl_error($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($raw === false || $error !== '') {
+            return ['ok' => false, 'code' => $code, 'body' => '', 'error' => $error !== '' ? $error : 'curl'];
+        }
+
+        if ($code < 200 || $code >= 300) {
+            return ['ok' => false, 'code' => $code, 'body' => (string) $raw, 'error' => self::errorFrom($code, (string) $raw, '')];
+        }
+
+        return ['ok' => true, 'code' => $code, 'body' => (string) $raw, 'error' => ''];
+    }
+
+    private static function get(string $url, array $headers, bool $verify, int $timeout): array
+    {
+        $ch = curl_init($url);
+        $options = self::options($headers, '', $verify, $timeout);
+        $options[CURLOPT_HTTPGET] = true;
+        $options[CURLOPT_POST] = false;
+        unset($options[CURLOPT_POSTFIELDS]);
+        curl_setopt_array($ch, $options);
         $raw = curl_exec($ch);
         $error = curl_error($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -423,6 +549,62 @@ class AiClient
             'hash' => hash('sha256', $key . '|' . $scope),
             'token' => $token,
             'exp' => $exp,
+        ], JSON_UNESCAPED_UNICODE);
+        @file_put_contents($path, $body, LOCK_EX);
+        @chmod($path, 0600);
+    }
+
+    private static function modelsPath(): string
+    {
+        return dirname(self::tokenPath()) . '/astrocalc_gigachat_models.php';
+    }
+
+    private static function readModels(string $key, string $scope): ?array
+    {
+        $path = self::modelsPath();
+
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $raw = (string) file_get_contents($path);
+        $raw = preg_replace('/^<\\?php.*?\\?>\\s*/s', '', $raw) ?? '';
+        $json = json_decode($raw, true);
+
+        if (!is_array($json) || ($json['hash'] ?? '') !== hash('sha256', $key . '|' . $scope)) {
+            return null;
+        }
+
+        if ((int) ($json['exp'] ?? 0) < time()) {
+            return null;
+        }
+
+        $ids = [];
+
+        foreach ((array) ($json['ids'] ?? []) as $id) {
+            $id = (string) $id;
+
+            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $id)) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids !== [] ? array_values(array_unique($ids)) : null;
+    }
+
+    private static function writeModels(string $key, string $scope, array $ids): void
+    {
+        $path = self::modelsPath();
+        $dir = dirname($path);
+
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        $body = "<?php die(); ?>\n" . json_encode([
+            'hash' => hash('sha256', $key . '|' . $scope),
+            'ids' => array_values($ids),
+            'exp' => time() + 600,
         ], JSON_UNESCAPED_UNICODE);
         @file_put_contents($path, $body, LOCK_EX);
         @chmod($path, 0600);

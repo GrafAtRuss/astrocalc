@@ -19,9 +19,12 @@ class AiCatalog
 
         return [
             'GigaChat-2' => 'COM_ASTROCALC_AI_MODEL_LITE',
+            'GigaChat' => 'COM_ASTROCALC_AI_MODEL_LITE_LEGACY',
             'GigaChat-3-Ultra' => 'COM_ASTROCALC_AI_MODEL_ULTRA',
             'GigaChat-2-Pro' => 'COM_ASTROCALC_AI_MODEL_PRO',
             'GigaChat-2-Max' => 'COM_ASTROCALC_AI_MODEL_MAX',
+            'GigaChat-3-Lightning' => 'COM_ASTROCALC_AI_MODEL_LIGHTNING',
+            'GigaChat-3-Pro' => 'COM_ASTROCALC_AI_MODEL_PRO3',
         ];
     }
 
@@ -39,6 +42,10 @@ class AiCatalog
         $models = self::models($provider);
 
         if (isset($models[$model])) {
+            return $model;
+        }
+
+        if ($provider === 'gigachat' && preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $model)) {
             return $model;
         }
 

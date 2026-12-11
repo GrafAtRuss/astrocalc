@@ -53,6 +53,13 @@ class AiController extends BaseController
 
         if (($result['state'] ?? '') === 'off') {
             $this->app->enqueueMessage(Text::_('COM_ASTROCALC_AI_OFF'), 'warning');
+        } elseif (($result['state'] ?? '') === 'model') {
+            $parts = explode('|', (string) ($result['detail'] ?? ''), 2);
+            $this->app->enqueueMessage(Text::sprintf(
+                'COM_ASTROCALC_AI_MODEL_MISS',
+                $parts[0] !== '' ? $parts[0] : '?',
+                $parts[1] ?? ''
+            ), 'error');
         } else {
             $this->app->enqueueMessage(Text::sprintf(
                 'COM_ASTROCALC_AI_JOB',

@@ -28,6 +28,9 @@ foreach ($this->languages as $language) {
 }
 ?>
 <form action="<?php echo Route::_('index.php?option=com_astrocalc&view=ai'); ?>" method="post" name="adminForm" id="adminForm" class="astrocalc-ai">
+	<?php if ($this->modelNote !== '') : ?>
+		<div class="alert alert-warning"><?php echo $this->escape($this->modelNote); ?></div>
+	<?php endif; ?>
 	<p class="text-muted"><?php echo Text::_('COM_ASTROCALC_AI_HELP'); ?></p>
 	<div class="row">
 		<div class="col-lg-6">
