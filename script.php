@@ -184,10 +184,10 @@ return new class () implements InstallerScriptInterface {
 		<element>pkg_astrocalc</element>
 		<type>package</type>
 		<client>site</client>
-		<version>1.8.2</version>
+		<version>1.8.3</version>
 		<infourl title="Astro Calculator">https://github.com/GrafAtRuss/astrocalc</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.8.2/pkg_astrocalc-1.8.2-j4-j6.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/GrafAtRuss/astrocalc/releases/download/v1.8.3/pkg_astrocalc-1.8.3-j4-j6.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>stable</tag>

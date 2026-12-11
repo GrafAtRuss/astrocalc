@@ -22,6 +22,10 @@ class AiJob
             return self::emptyResult('today', 'ready');
         }
 
+        if (self::pending($period, false) < 1) {
+            return self::emptyResult($period, 'ready');
+        }
+
         return self::run($period, false, 22);
     }
 
@@ -38,10 +42,6 @@ class AiJob
 
     private static function run(string $period, bool $rewrite, int $budget): array
     {
-        if (function_exists('set_time_limit')) {
-            @set_time_limit($budget + 20);
-        }
-
         $data = AiCatalog::runtime();
 
         if (!AiCatalog::ready('horoscope', $data)) {
@@ -49,18 +49,11 @@ class AiJob
         }
 
         $choice = AiCatalog::choice('horoscope', $data);
-        $blocked = self::unavailableModel($data, $choice);
-
-        if ($blocked !== null) {
-            return $blocked + ['period' => $period];
-        }
-
         $jobs = self::jobs();
         $pending = [];
 
         if ($rewrite) {
-            $offset = self::cursor($period);
-            $pending = array_slice($jobs, $offset);
+            $pending = array_slice($jobs, self::cursor($period));
         } else {
             foreach ($jobs as $job) {
                 $state = ForecastHelper::aiState($job['sign'], $job['code'], $period);
@@ -74,6 +67,24 @@ class AiJob
                     $pending[] = $job;
                 }
             }
+        }
+
+        if ($pending === []) {
+            if ($rewrite) {
+                self::cursor($period, 0, true);
+            }
+
+            return self::emptyResult($period, 'ready', count($jobs));
+        }
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit($budget + 20);
+        }
+
+        $blocked = self::unavailableModel($data, $choice);
+
+        if ($blocked !== null) {
+            return $blocked + ['period' => $period];
         }
 
         $skipped = count($jobs) - count($pending);
@@ -279,14 +290,14 @@ class AiJob
         return (int) ($state['ai_error_at'] ?? 0) > time() - 900;
     }
 
-    private static function emptyResult(string $period, string $state): array
+    private static function emptyResult(string $period, string $state, int $skipped = 0): array
     {
         return [
             'ok' => $state === 'ready',
             'period' => $period,
             'written' => 0,
             'failed' => 0,
-            'skipped' => 0,
+            'skipped' => $skipped,
             'remaining' => 0,
             'detail' => '',
             'state' => $state,
