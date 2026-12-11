@@ -172,10 +172,11 @@ return new class () implements InstallerScriptInterface {
 <?xml version="1.0" encoding="utf-8"?>
 <updates>
 	<update>
-		<name>Astro Calculator Package</name>
+		<name>Астрокалькулятор</name>
 		<description>Natal reading, character, scored horoscope, biorhythms, tarot and RuStore account access for Joomla 4.3, 5 and 6.</description>
 		<element>pkg_astrocalc</element>
 		<type>package</type>
+		<client>site</client>
 		<version>1.8.0</version>
 		<infourl title="Astro Calculator">https://github.com/GrafAtRuss/astrocalc</infourl>
 		<downloads>
@@ -186,7 +187,7 @@ return new class () implements InstallerScriptInterface {
 		</tags>
 		<maintainer>Ermakov Alexey</maintainer>
 		<maintainerurl>https://github.com/GrafAtRuss</maintainerurl>
-		<targetplatform name="joomla" version="4\.[3-9].*|5\..*|6\..*"/>
+		<targetplatform name="joomla" version="(4\.[3-9]|5|6)\."/>
 		<php_minimum>8.1.0</php_minimum>
 	</update>
 </updates>
