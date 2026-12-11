@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Ermakov Alexey</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://github.com/GrafAtRuss/astrocalc</authorUrl>
-	<version>1.8.1</version>
+	<version>1.8.2</version>
 	<description>COM_ASTROCALC_XML_DESCRIPTION</description>
 	<namespace path="src">Ermakov\Component\Astrocalc</namespace>
 	<updateservers>

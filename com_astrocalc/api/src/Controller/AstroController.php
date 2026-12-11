@@ -84,6 +84,10 @@ class AstroController extends BaseController
         $json = json_decode($raw, true);
         $json = is_array($json) ? $json : [];
 
+        if ($given === '') {
+            $given = trim((string) $this->input->get->getString('secret', ''));
+        }
+
         if ($given === '' && isset($json['secret'])) {
             $given = trim((string) $json['secret']);
         }
@@ -104,6 +108,10 @@ class AstroController extends BaseController
 
         if ($period === '') {
             $period = trim((string) $this->input->post->getString('period', ''));
+        }
+
+        if ($period === '') {
+            $period = trim((string) $this->input->get->getString('period', ''));
         }
 
         $this->send(AiJob::cron($period), true);

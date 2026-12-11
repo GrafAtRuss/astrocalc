@@ -8,6 +8,11 @@ use Joomla\CMS\Router\Route;
 use Ermakov\Component\Astrocalc\Administrator\Helper\AiCatalog;
 
 $p = $this->params;
+$cronLink = $this->cronUrl;
+
+if ($p['ai_cron_secret'] !== '') {
+    $cronLink .= '?secret=' . rawurlencode($p['ai_cron_secret']);
+}
 
 $yesNo = static function (string $name, string $value): string {
     $html = '<select class="form-select" name="jform[' . $name . ']" id="' . $name . '">';
@@ -124,7 +129,7 @@ foreach ($this->languages as $language) {
 			<fieldset class="options-form mb-3">
 				<legend><?php echo Text::_('COM_ASTROCALC_AI_CRON'); ?></legend>
 				<p class="text-muted"><?php echo Text::_('COM_ASTROCALC_AI_CRON_HELP'); ?></p>
-				<p><code><?php echo $this->escape($this->cronUrl); ?></code></p>
+				<p><code><?php echo $this->escape($cronLink); ?></code></p>
 				<div class="mb-3">
 					<label class="form-label" for="ai_cron_secret"><?php echo Text::_('COM_ASTROCALC_AI_SECRET'); ?></label>
 					<input class="form-control" type="text" name="jform[ai_cron_secret]" id="ai_cron_secret" value="<?php echo $this->escape($p['ai_cron_secret']); ?>">
