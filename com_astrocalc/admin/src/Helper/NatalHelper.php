@@ -8,7 +8,8 @@ class NatalHelper
 {
     public static function calculate(string $birthDate, string $birthTime, float $latitude, float $longitude, string $timezone, string $lang): array
     {
-        $lang = LangHelper::normalize($lang);
+        $spoken = LangHelper::requestCode($lang);
+        $lang = LangHelper::normalize($spoken);
 
         try {
             $dt = new \DateTime($birthDate . ' ' . $birthTime, new \DateTimeZone($timezone));
@@ -58,7 +59,7 @@ class NatalHelper
             $reading[] = $title !== '' ? $title . "\n\n" . $text : $text;
         }
 
-        return [
+        $result = [
             'birth_date' => $birthDate,
             'birth_time' => $birthTime,
             'timezone' => $timezone,
@@ -74,6 +75,17 @@ class NatalHelper
             'reading' => trim(implode("\n\n", array_filter($reading))),
             'note' => Texts::line('natal_note', $lang),
         ];
+
+        $result = AiWriter::applyNatal($result, $spoken, [
+            'birth_date' => $birthDate,
+            'birth_time' => $birthTime,
+            'timezone' => $timezone,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+        ]);
+        $result['language'] = $spoken;
+
+        return $result;
     }
 
     public static function longitudes(\DateTime $dt): array

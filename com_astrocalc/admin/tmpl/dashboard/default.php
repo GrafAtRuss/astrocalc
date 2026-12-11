@@ -21,6 +21,9 @@ $params = $this->params;
 					<a class="btn btn-primary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=settings'); ?>">
 						<?php echo Text::_('COM_ASTROCALC_OPEN_SETTINGS'); ?>
 					</a>
+					<a class="btn btn-outline-primary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=ai'); ?>">
+						<?php echo Text::_('COM_ASTROCALC_AI'); ?>
+					</a>
 					<a class="btn btn-outline-primary" href="<?php echo Route::_('index.php?option=com_astrocalc&view=apitest'); ?>">
 						<?php echo Text::_('COM_ASTROCALC_OPEN_TEST'); ?>
 					</a>
@@ -83,6 +86,7 @@ $params = $this->params;
 			<div class="card-body">
 				<p><?php echo Text::_('COM_ASTROCALC_DEFAULT_LANG'); ?>: <strong><?php echo $this->escape($params['default_lang']); ?></strong></p>
 				<p><?php echo Text::_('COM_ASTROCALC_ADS_ENABLED'); ?>: <strong><?php echo $params['ads_enabled'] === '1' ? Text::_('JYES') : Text::_('JNO'); ?></strong></p>
+				<p><?php echo Text::_('COM_ASTROCALC_AI_ENABLED'); ?>: <strong><?php echo ($params['ai_enabled'] ?? '0') === '1' ? Text::_('JYES') : Text::_('JNO'); ?></strong></p>
 				<p><?php echo Text::_('COM_ASTROCALC_RS_ENABLED'); ?>: <strong><?php echo $params['rustore_enabled'] === '1' ? Text::_('JYES') : Text::_('JNO'); ?></strong></p>
 				<p class="mb-0"><?php echo Text::_('COM_ASTROCALC_UPDATE_URL'); ?>:<br><code><?php echo $this->escape($params['update_url']); ?></code></p>
 			</div>

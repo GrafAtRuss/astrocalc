@@ -31,6 +31,7 @@ class Astrocalc extends CMSPlugin
             'v1/astrocalc/tarot/day',
             'v1/astrocalc/tarot/week',
             'v1/astrocalc/access',
+            'v1/astrocalc/cron',
         ];
         $routes = [
             new Route(['GET', 'POST'], 'v1/astrocalc/natal', 'astro.natal', [], $public),
@@ -40,6 +41,7 @@ class Astrocalc extends CMSPlugin
             new Route(['GET', 'POST'], 'v1/astrocalc/tarot/day', 'astro.tarotday', [], $public),
             new Route(['GET', 'POST'], 'v1/astrocalc/tarot/week', 'astro.tarotweek', [], $public),
             new Route(['GET', 'POST'], 'v1/astrocalc/access', 'astro.access', [], $public),
+            new Route(['POST'], 'v1/astrocalc/cron', 'astro.cron', [], $public),
         ];
 
         foreach ($paths as $path) {

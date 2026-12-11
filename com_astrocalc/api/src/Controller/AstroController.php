@@ -5,6 +5,8 @@ namespace Ermakov\Component\Astrocalc\Api\Controller;
 defined('_JEXEC') or die;
 
 use Ermakov\Component\Astrocalc\Administrator\Helper\AccessHelper;
+use Ermakov\Component\Astrocalc\Administrator\Helper\AiJob;
+use Ermakov\Component\Astrocalc\Administrator\Helper\ParamsHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\BiorhythmHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\HoroscopeHelper;
 use Ermakov\Component\Astrocalc\Administrator\Helper\NatalHelper;
@@ -75,6 +77,38 @@ class AstroController extends BaseController
         $this->send(AccessHelper::register($data));
     }
 
+    public function cron(): void
+    {
+        $given = trim((string) $this->input->server->getString('HTTP_X_ASTROCALC_SECRET', ''));
+        $raw = file_get_contents('php://input') ?: '';
+        $json = json_decode($raw, true);
+        $json = is_array($json) ? $json : [];
+
+        if ($given === '' && isset($json['secret'])) {
+            $given = trim((string) $json['secret']);
+        }
+
+        if ($given === '') {
+            $given = trim((string) $this->input->post->getString('secret', ''));
+        }
+
+        $expected = ParamsHelper::get('ai_cron_secret');
+
+        if ($expected === '' || !hash_equals($expected, $given)) {
+            $this->send(['error' => 'forbidden']);
+
+            return;
+        }
+
+        $period = trim((string) ($json['period'] ?? ''));
+
+        if ($period === '') {
+            $period = trim((string) $this->input->post->getString('period', ''));
+        }
+
+        $this->send(AiJob::cron($period), true);
+    }
+
     public function options(): void
     {
         $this->cors();
@@ -106,7 +140,7 @@ class AstroController extends BaseController
     private function cors(): void
     {
         $this->app->setHeader('Access-Control-Allow-Origin', '*', true);
-        $this->app->setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Joomla-Token', true);
+        $this->app->setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Joomla-Token, X-Astrocalc-Secret', true);
         $this->app->setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS', true);
         $this->app->setHeader('Access-Control-Max-Age', '86400', true);
     }

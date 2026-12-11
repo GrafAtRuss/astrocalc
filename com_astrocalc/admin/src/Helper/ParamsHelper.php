@@ -10,7 +10,7 @@ use Joomla\Database\DatabaseInterface;
 
 class ParamsHelper
 {
-    public const VERSION = '1.7.1';
+    public const VERSION = '1.8.0';
 
     public const KEYS = [
         'default_lang',
@@ -36,6 +36,18 @@ class ParamsHelper
         'rustore_public_key',
         'rustore_products',
         'rustore_deeplink',
+        'ai_enabled',
+        'ai_gigachat_key',
+        'ai_gigachat_scope',
+        'ai_gigachat_verify',
+        'ai_yandex_key',
+        'ai_yandex_folder',
+        'ai_natal_provider',
+        'ai_natal_model',
+        'ai_horoscope_provider',
+        'ai_horoscope_model',
+        'ai_concurrency',
+        'ai_cron_secret',
     ];
 
     public static function all(): array
@@ -99,6 +111,18 @@ class ParamsHelper
             'rustore_public_key' => '',
             'rustore_products' => "premium_month|Premium month|199\npremium_year|Premium year|1490",
             'rustore_deeplink' => 'astrocalc://pay',
+            'ai_enabled' => '0',
+            'ai_gigachat_key' => '',
+            'ai_gigachat_scope' => 'GIGACHAT_API_PERS',
+            'ai_gigachat_verify' => '1',
+            'ai_yandex_key' => '',
+            'ai_yandex_folder' => '',
+            'ai_natal_provider' => 'gigachat',
+            'ai_natal_model' => 'GigaChat-2',
+            'ai_horoscope_provider' => 'gigachat',
+            'ai_horoscope_model' => 'GigaChat-3-Ultra',
+            'ai_concurrency' => '2',
+            'ai_cron_secret' => '',
         ];
 
         foreach (AccessHelper::GATE_DEFAULT as $key => $value) {
@@ -149,6 +173,30 @@ class ParamsHelper
 
         if (!in_array($current['ads_network'], $networks, true)) {
             $current['ads_network'] = 'none';
+        }
+
+        $clean = AiCatalog::runtime($current);
+
+        foreach ([
+            'ai_enabled',
+            'ai_gigachat_scope',
+            'ai_gigachat_verify',
+            'ai_yandex_folder',
+            'ai_natal_provider',
+            'ai_natal_model',
+            'ai_horoscope_provider',
+            'ai_horoscope_model',
+            'ai_concurrency',
+        ] as $key) {
+            $current[$key] = $clean[$key];
+        }
+
+        $current['ai_gigachat_key'] = trim((string) $current['ai_gigachat_key']);
+        $current['ai_yandex_key'] = trim((string) $current['ai_yandex_key']);
+        $current['ai_cron_secret'] = substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $current['ai_cron_secret']) ?? '', 0, 64);
+
+        if (array_key_exists('ai_enabled', $input) && $current['ai_cron_secret'] === '') {
+            $current['ai_cron_secret'] = bin2hex(random_bytes(16));
         }
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);

@@ -59,6 +59,17 @@ class Store
         $db->setQuery($devices)->execute();
         self::ensureColumn('#__astrocalc_devices', 'sections', 'varchar(1000) NOT NULL DEFAULT \'\'');
         self::widenSections();
+        $natal = 'CREATE TABLE IF NOT EXISTS ' . $db->quoteName('#__astrocalc_natal') . ' (
+            ' . $db->quoteName('id') . ' int unsigned NOT NULL AUTO_INCREMENT,
+            ' . $db->quoteName('person_key') . ' char(40) NOT NULL,
+            ' . $db->quoteName('language') . ' varchar(16) NOT NULL,
+            ' . $db->quoteName('payload') . ' mediumtext NOT NULL,
+            ' . $db->quoteName('created') . ' datetime NOT NULL,
+            PRIMARY KEY (' . $db->quoteName('id') . '),
+            UNIQUE KEY ' . $db->quoteName('astrocalc_natal_lookup') . ' (' . $db->quoteName('person_key') . ', ' . $db->quoteName('language') . ')
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        $db->setQuery($natal)->execute();
+        self::widenLanguage('#__astrocalc_forecast', 'language');
         self::$ready = true;
     }
 
@@ -87,6 +98,79 @@ class Store
         }
 
         $db->setQuery('ALTER TABLE ' . $db->quoteName($table) . ' MODIFY ' . $db->quoteName('sections') . ' varchar(1000) NOT NULL DEFAULT \'\'')->execute();
+    }
+
+    private static function widenLanguage(string $table, string $column): void
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+        try {
+            $columns = $db->getTableColumns($table, false);
+        } catch (\Throwable $e) {
+            return;
+        }
+
+        $info = $columns[$column] ?? $columns[strtoupper($column)] ?? null;
+        $type = is_array($info) ? (string) ($info['Type'] ?? $info['type'] ?? '') : '';
+
+        if (preg_match('/(?:var)?char\\((\\d+)\\)/i', $type, $match) && (int) $match[1] >= 16) {
+            return;
+        }
+
+        if ($type === '') {
+            return;
+        }
+
+        $db->setQuery('ALTER TABLE ' . $db->quoteName($table) . ' MODIFY ' . $db->quoteName($column) . ' varchar(16) NOT NULL')->execute();
+    }
+
+    public static function natalGet(string $person, string $lang): ?array
+    {
+        self::ensure();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('payload'))
+            ->from($db->quoteName('#__astrocalc_natal'))
+            ->where($db->quoteName('person_key') . ' = ' . $db->quote($person))
+            ->where($db->quoteName('language') . ' = ' . $db->quote($lang));
+        $raw = (string) $db->setQuery($query)->loadResult();
+        $data = json_decode($raw, true);
+
+        return is_array($data) ? $data : null;
+    }
+
+    public static function natalPut(string $person, string $lang, array $payload): void
+    {
+        self::ensure();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE);
+        $created = gmdate('Y-m-d H:i:s');
+        $query = $db->getQuery(true)
+            ->insert($db->quoteName('#__astrocalc_natal'))
+            ->columns([
+                $db->quoteName('person_key'),
+                $db->quoteName('language'),
+                $db->quoteName('payload'),
+                $db->quoteName('created'),
+            ])
+            ->values(implode(',', [
+                $db->quote($person),
+                $db->quote($lang),
+                $db->quote($encoded),
+                $db->quote($created),
+            ]));
+
+        try {
+            $db->setQuery($query)->execute();
+        } catch (\Throwable $e) {
+            $update = $db->getQuery(true)
+                ->update($db->quoteName('#__astrocalc_natal'))
+                ->set($db->quoteName('payload') . ' = ' . $db->quote($encoded))
+                ->set($db->quoteName('created') . ' = ' . $db->quote($created))
+                ->where($db->quoteName('person_key') . ' = ' . $db->quote($person))
+                ->where($db->quoteName('language') . ' = ' . $db->quote($lang));
+            $db->setQuery($update)->execute();
+        }
     }
 
     public static function personKey(array $data): string

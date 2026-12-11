@@ -8,7 +8,7 @@ class ForecastHelper
 {
     public static function build(array $data): array
     {
-        $lang = LangHelper::normalize($data['lang'] ?? '');
+        $lang = LangHelper::requestCode($data['lang'] ?? '');
         $period = (string) ($data['period'] ?? 'today');
 
         if (!in_array($period, HoroscopeHelper::PERIODS, true)) {
@@ -613,5 +613,143 @@ class ForecastHelper
         $row = $lines[$sign] ?? [];
 
         return (string) ($row[$lang] ?? $row['ru'] ?? '');
+    }
+
+    public static function signKeys(): array
+    {
+        return array_keys(self::SIGN_DAY);
+    }
+
+    public static function siteTimezone(): \DateTimeZone
+    {
+        try {
+            $name = (string) \Joomla\CMS\Factory::getApplication()->get('offset', 'UTC');
+
+            return new \DateTimeZone($name !== '' ? $name : 'UTC');
+        } catch (\Throwable $e) {
+            return new \DateTimeZone('UTC');
+        }
+    }
+
+    public static function aiState(string $sign, string $lang, string $period): array
+    {
+        if (!isset(self::SIGN_DAY[$sign]) || !in_array($period, HoroscopeHelper::PERIODS, true)) {
+            return [];
+        }
+
+        $window = self::window(new \DateTime('now', self::siteTimezone()), $period);
+        $stored = Store::forecastGet(sha1('sign|' . $sign), $lang, $window['key']);
+
+        return is_array($stored) ? $stored : [];
+    }
+
+    public static function compose(string $sign, string $lang, string $period): array
+    {
+        if (!isset(self::SIGN_DAY[$sign])) {
+            $sign = 'aries';
+        }
+
+        if (!in_array($period, HoroscopeHelper::PERIODS, true)) {
+            $period = 'today';
+        }
+
+        $zone = self::siteTimezone();
+        $window = self::window(new \DateTime('now', $zone), $period);
+        $named = self::resolveSign([
+            'sign' => $sign,
+            'birth_date' => self::SIGN_DAY[$sign],
+            'lang' => $lang,
+        ], $lang);
+        $sky = self::collect($window, self::signChart($sign));
+        $categories = self::categories($window, $sky, self::SIGN_DAY[$sign], $lang);
+        $voice = trim($named['name'] . '. ' . self::signForecast($sign, $lang));
+
+        foreach ($categories as &$category) {
+            if (($category['key'] ?? '') === 'general' && $voice !== '') {
+                $category['text'] = trim($voice . "\n\n" . (string) ($category['text'] ?? ''));
+            }
+        }
+        unset($category);
+
+        $joined = [];
+
+        foreach ($categories as $category) {
+            $joined[] = $category['title'] . "\n\n" . $category['text'];
+        }
+
+        return [
+            'version' => 4,
+            'birth_date' => self::SIGN_DAY[$sign],
+            'language' => $lang,
+            'sign' => $sign,
+            'sign_name' => $named['name'],
+            'sign_glyph' => $named['glyph'],
+            'sign_line' => $named['line'],
+            'period' => $period,
+            'period_name' => Texts::line('period_' . $period, $lang),
+            'period_key' => $window['key'],
+            'horoscope' => trim(implode("\n\n", $joined)),
+            'categories' => $categories,
+            'sky' => $sky,
+            'note' => Library::lang(Library::load('sky')['note'] ?? [], $lang),
+            'from_database' => false,
+        ];
+    }
+
+    public static function storeAi(array $payload, array $sections, string $provider, string $model, array $titles = []): void
+    {
+        $joined = [];
+
+        foreach ($payload['categories'] as &$category) {
+            if (!is_array($category)) {
+                continue;
+            }
+
+            $key = (string) ($category['key'] ?? '');
+
+            if ($key !== '' && !empty($sections[$key])) {
+                $category['text'] = $sections[$key];
+            }
+
+            if ($key !== '' && !empty($titles[$key])) {
+                $category['title'] = $titles[$key];
+            }
+
+            $joined[] = (string) ($category['title'] ?? '') . "\n\n" . (string) ($category['text'] ?? '');
+        }
+        unset($category);
+
+        $payload['version'] = 5;
+        $payload['ai'] = true;
+        $payload['provider'] = $provider;
+        $payload['model'] = $model;
+        $payload['horoscope'] = trim(implode("\n\n", $joined));
+        unset($payload['ai_error'], $payload['ai_error_at']);
+        self::put($payload);
+    }
+
+    public static function storeBank(array $payload, string $error): void
+    {
+        $existing = Store::forecastGet(sha1('sign|' . (string) $payload['sign']), (string) $payload['language'], (string) $payload['period_key']);
+
+        if (is_array($existing) && (int) ($existing['version'] ?? 0) >= 5 && !empty($existing['ai'])) {
+            return;
+        }
+
+        $payload['version'] = 4;
+        $payload['ai'] = false;
+        $payload['ai_error_at'] = time();
+        $payload['ai_error'] = function_exists('mb_substr') ? mb_substr($error, 0, 180) : substr($error, 0, 180);
+        self::put($payload);
+    }
+
+    private static function put(array $payload): void
+    {
+        Store::forecastPut(
+            sha1('sign|' . (string) $payload['sign']),
+            (string) $payload['language'],
+            (string) $payload['period_key'],
+            $payload
+        );
     }
 }
